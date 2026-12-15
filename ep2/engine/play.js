@@ -102,9 +102,9 @@
   });
   // 选曲：3 首 × 简单 / 普通。选定后换谱面（全局 C），再下这首歌的音乐和台词
   const SONGS = [
-    { id: 'gummy', title: 'Gummy Drive', bpm: 170, len: '2:27', tag: '剧情原版', lv: [3, 6, 10] },
-    { id: 'dnb_speed', title: 'Drum and Bass Speed', bpm: 150, len: '2:34', tag: '新曲', lv: [3, 6, 9] },
-    { id: 'jp_boss', title: 'Japanese Boss Battle', bpm: 134, len: '2:54', tag: '新曲', lv: [2, 5, 9] },
+    { id: 'gummy', title: 'Gummy Drive', bpm: 170, len: '2:27', tag: '剧情原版', lv: [3, 6, 10], file: 'cands/future-bass-gummy-drive-355395.mp3', gain: 0.822, pv: 37.51, bar: 1.4118 },
+    { id: 'dnb_speed', title: 'Drum and Bass Speed', bpm: 150, len: '2:34', tag: '新曲', lv: [3, 6, 9], file: 'cands/drum-n-bass-drum-and-bass-speed-151761.mp3', gain: 0.61, pv: 39.657, bar: 1.6 },
+    { id: 'jp_boss', title: 'Japanese Boss Battle', bpm: 134, len: '2:54', tag: '新曲', lv: [2, 5, 9], file: 'cands/video-games-japanese-gaming-boss-battle-music-624650.mp3', gain: 0.785, pv: 43.62, bar: 1.791 },
   ];
   const DIFFS = [{ id: 'easy', name: '简单', col: '#3dd68c', desc: '只在拍点上出怪，没有双押' },
                  { id: 'normal', name: '普通', col: '#ff8a3d', desc: '有八分音符和双押，密度约困难的 2/3' },
@@ -112,6 +112,32 @@
   let songIdx = Math.max(0, SONGS.findIndex(x => x.id === (Q.get('song') || localStorage.getItem('ep2_song'))));
   let diffIdx = Math.max(0, DIFFS.findIndex(x => x.id === (Q.get('diff') || localStorage.getItem('ep2_diff') || 'hard')));
   let SEL_T1 = 0, SEL_V = {}, SEGS = [], assets = null, songMusic = null;
+  // 解码过的歌只留一首（整首解码约 60 MB），选曲试听和正式开打共用
+  let songCache = { file: null, buf: null };
+  const songBuf = async file => { if (songCache.file === file) return songCache.buf;
+    const buf = await getBuf(BASE + 'audio/' + file); songCache = { file, buf }; return buf; };
+  // 选曲画面：放当前选中那首的副歌（FEVER 段，循环 8 小节），切歌时淡出淡入；带到选人画面继续放
+  let pvIdx = -1, pvTimer = null;
+  function stopPreview(fade = 0.3) {
+    if (!preview) return; const p = preview; preview = null;
+    p.g.gain.cancelScheduledValues(AC.currentTime); p.g.gain.setTargetAtTime(0, AC.currentTime, fade / 3);
+    try { p.stop(AC.currentTime + fade + 0.05); } catch (e) {}
+  }
+  window.__pvState = () => preview && { file: songCache.file, loopStart: preview.loopStart, gain: preview.g.gain.value, phase };   // 调试用
+  function songPreview() {
+    if (pvIdx === songIdx) return;
+    const i = pvIdx = songIdx; clearTimeout(pvTimer); stopPreview();
+    pvTimer = setTimeout(async () => {
+      const S = SONGS[i], buf = await songBuf(S.file).catch(() => null);
+      if (!buf || pvIdx !== i || !['songs', 'settings'].includes(phase)) return;
+      stopPreview(0.1);
+      const src = AC.createBufferSource(); src.buffer = buf; src.loop = true;
+      src.loopStart = S.pv; src.loopEnd = Math.min(buf.duration, S.pv + 8 * S.bar);
+      const pg = AC.createGain(); pg.gain.setValueAtTime(0, AC.currentTime);
+      pg.gain.linearRampToValueAtTime(0.6 * S.gain / ((C && C.gain) || 1), AC.currentTime + 0.8);   // MUS 总线带着上一张谱面的响度校正，这里换算回来
+      src.connect(pg); pg.connect(MUS); src.start(AC.currentTime, S.pv); src.g = pg; preview = src;
+    }, 250);
+  }
   async function prepareSong() {
     const S = SONGS[songIdx], D = DIFFS[diffIdx]; ASSETS_OK = false;
     localStorage.setItem('ep2_song', S.id); localStorage.setItem('ep2_diff', D.id);
@@ -124,7 +150,8 @@
     for (const v of C.voice) if (v.t < SEL_T1) SEL_V[v.who] = v;
     C.voice = C.voice.filter(v => v.t >= SEL_T1);
     buildSegs(C.cuts || cfg0); buildWin();
-    songMusic = track(getBuf(BASE + 'audio/' + C.song)).then(m => (music = m));
+    songMusic = track(songBuf(C.song)).then(m => (music = m));
+    if (preview) preview.g.gain.setTargetAtTime(0.6, AC.currentTime, 0.05);   // 响度校正已换成这首，试听音量跟着换算
     assets = Promise.all([common, songMusic, ...C.voice.concat(Object.values(SEL_V)).map(v => track(getBuf(BASE + v.file).then(b => (v.buf = b))))])
       .then(() => { for (const sg of SEGS) sg.aud = csAud[sg.audK]; ASSETS_OK = true; });
   }
@@ -356,7 +383,7 @@
   // ---------- 回选曲：停掉一切，释放 Boss / 结算动画，重新进选曲画面 ----------
   function toSongs() {
     for (const s of LIVE) { try { s.stop(); } catch (e) {} } LIVE.clear();
-    try { preview?.stop(); } catch (e) {} preview = null;
+    stopPreview(0.2); pvIdx = -1;
     master.gain.cancelScheduledValues(AC.currentTime); master.gain.value = 1;
     window.__empty.length = 0; lastTease = -99; held.air = held.ground = false; pendingStart = false; pt.clear();
     for (const sg of SEGS) { sg.v.pause(); sg.v.style.opacity = 0; }
@@ -707,7 +734,7 @@
     const pr = portrait(); rotateHint(pr);
     if (pr) { if (phase === 'game') pauseGame(); requestAnimationFrame(loop); return; }
     if (phase === 'title') titleScreen(ts / 1000);
-    else if (phase === 'songs') songsScreen(ts / 1000);
+    else if (phase === 'songs') { songsScreen(ts / 1000); songPreview(); }
     else if (phase === 'select') { const c = selClock(); window.__sel.clock = c; window.drawFrame(1.0); g.setTransform(1, 0, 0, 1, 0, 0); selectHint(c); godBtn(); if (!TOUCH) keysBtn(); loadBar(); }
     else if (phase === 'settings') {
       if (volBack === 'paused') window.drawFrame(frozenT); else songsScreen(ts / 1000);
