@@ -1,0 +1,10 @@
+/ep2/assets/*
+  Cache-Control: public, max-age=86400
+/ep2/video/*
+  Cache-Control: public, max-age=86400
+/ep2/audio/*
+  Cache-Control: public, max-age=86400
+/audio/*
+  Cache-Control: public, max-age=86400
+/engine/fonts/*
+  Cache-Control: public, max-age=86400
