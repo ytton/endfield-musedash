@@ -18,19 +18,16 @@
     Object.assign(stage.style, { width: w + 'px', height: h + 'px', left: (innerWidth - w) / 2 + 'px', top: (innerHeight - h) / 2 + 'px' }); };
   addEventListener('resize', fit); fit();
 
-  // ---------- 加载界面 ----------
+  // ---------- 加载界面：只等背景 / 精灵（几 MB）就进标题，其余在标题和选人时后台下载 ----------
   let loadMsg = '加载中…';
   const drawLoading = () => { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#120a35'; g.fillRect(0, 0, W, H);
-    text(loadMsg, W / 2, H / 2, 64, '#fff', '#3a0636', 8); };
-  drawLoading();
+    text(loadMsg, W / 2, H / 2, 64, '#fff', '#3a0636', 8);
+    const L = window.__load; g.fillStyle = '#3a1670'; g.fillRect(560, 600, 800, 24);
+    g.fillStyle = '#ff5fc8'; g.fillRect(560, 600, 800 * (L.total ? L.done / L.total : 0), 24); };
   let readyDone = false; window.ready.then(() => (readyDone = true));
-  const prog = () => { if (readyDone) return; const L = window.__load;
-    loadMsg = `加载图片… ${L.done}/${L.total || '?'}`; drawLoading();
-    g.fillStyle = '#3a1670'; g.fillRect(560, 600, 800, 24); g.fillStyle = '#ff5fc8'; g.fillRect(560, 600, 800 * (L.total ? L.done / L.total : 0), 24);
-    requestAnimationFrame(prog); };
+  const prog = () => { if (readyDone) return; drawLoading(); requestAnimationFrame(prog); };
   prog();
   await window.ready;
-
 
   // ---------- 谱面：清掉剧本里的判定结果，改由玩家决定 ----------
   const JUDGED = n => n.kind === 'tap' || n.kind === 'hold' || (n.kind === 'dodge' && n.parry);
@@ -44,24 +41,38 @@
   const master = AC.createGain(); master.connect(AC.destination);
   const bus = gain => { const n = AC.createGain(); n.gain.value = gain; n.connect(master); return n; };
   const MUS = bus(0.75), SFXB = bus(0.6), VOX = bus(1.1), SWING = bus(0.25);
-  const getBuf = async url => AC.decodeAudioData(await (await fetch(url)).arrayBuffer());
+  // 网页版把台词 / 过场音频转成 mp3（window.AUDIO_MP3）；打击音效保留 wav（mp3 开头有几十毫秒空白）
+  const aurl = url => window.AUDIO_MP3 && !url.includes('/sfx/') ? url.replace(/\.wav$/, '.mp3') : url;
+  const getBuf = async url => AC.decodeAudioData(await (await fetch(aurl(url))).arrayBuffer());
   let loaded = 0, total = 0;
-  const track = p => { total++; return p.then(x => { loaded++; loadMsg = `加载中… ${loaded}/${total}`; drawLoading(); return x; }); };
+  const track = p => { total++; return p.then(x => { loaded++; return x; }); };
   const SFX_NAMES = ['hit_chen_air', 'hit_chen_ground', 'hit_tang_air', 'hit_tang_ground', 'miss', 'pick', 'heart', 'whoosh'];
   const TEASE_FILES = ['chen_ouch', 'tang_slow', 'tang_wa', 'chen_blown', 'tang_jam', 'chen_jam', 'chen_soaked', 'chen_sit', 'tang_again'];
   const cfg = await (await fetch(BASE + 'video/cutscene/cuts.json')).json().catch(() => ({}));
-  const [music, sfxArr, teaseArr, csAud] = await Promise.all([
+  let music = null, SFX = {}, TEASE = {}, csAud = [null, null, null], ASSETS_OK = false;
+  // 后台：音频 + 开局要用的动画（base / select）。选人画面先显示立绘第一帧，动画到了再动
+  const imgL0 = window.__load.done, imgT0 = window.__load.total;
+  const assets = Promise.all([
     track(getBuf(BASE + 'audio/' + C.song)),
     Promise.all(SFX_NAMES.map(k => track(getBuf(BASE + 'audio/sfx/' + k + '.wav')))),
     Promise.all(TEASE_FILES.map(k => track(getBuf(BASE + 'audio/voice_lines/' + k + '.wav')))),
     Promise.all(['cs1_pre', 'cs1', 'cs2'].map(k => track(getBuf(BASE + 'video/cutscene/' + k + '.wav')).catch(() => null))),
     ...C.voice.map(v => track(getBuf(BASE + v.file).then(b => (v.buf = b)))),
-  ]);
+    window.loadAnims(window.ANIMS_ALL.filter(k => window.ANIM_GROUP(k) === 'select')).then(() =>
+      window.loadAnims(window.ANIMS_ALL.filter(k => window.ANIM_GROUP(k) === 'base'))),
+  ]).then(([m, sfxArr, teaseArr, cs]) => {
+    music = m; csAud = cs;
+    SFX = Object.fromEntries(SFX_NAMES.map((k, i) => [k, sfxArr[i]]));
+    TEASE = Object.fromEntries(TEASE_FILES.map((k, i) => [k, teaseArr[i]]));
+    for (const s of SEGS) s.aud = csAud[s.audK];
+    ASSETS_OK = true;
+  });
+  // 后台加载进度 0..1（音频按个数、图片按张数）
+  const assetProg = () => { const L = window.__load, it = L.total - imgT0, id = L.done - imgL0;
+    return ASSETS_OK ? 1 : (loaded + Math.max(0, id)) / Math.max(1, total + Math.max(it, 1)); };
   const SEL_T1 = C.scenes[0].t1, SEL_V = {};
   for (const v of C.voice) if (v.t < SEL_T1) SEL_V[v.who] = v;
   C.voice = C.voice.filter(v => v.t >= SEL_T1);
-  const SFX = Object.fromEntries(SFX_NAMES.map((k, i) => [k, sfxArr[i]]));
-  const TEASE = Object.fromEntries(TEASE_FILES.map((k, i) => [k, teaseArr[i]]));
   const play = (buf, when, out, offset = 0, dur) => { if (!buf) return;
     const late = Math.max(0, AC.currentTime - when); if (offset + late >= buf.duration || (dur != null && late >= dur)) return;
     const s = AC.createBufferSource(); s.buffer = buf; s.connect(out);
@@ -69,16 +80,17 @@
 
   // ---------- 过场视频 ----------
   const cuts = C.scenes.filter(s => s.id === 'cutscene');
-  const mkVideo = src => { const v = document.createElement('video'); v.src = BASE + 'video/cutscene/' + src; v.muted = true; v.playsInline = true; v.preload = 'auto';
+  const mkVideo = src => { const v = document.createElement('video'); v.src = BASE + 'video/cutscene/' + src; v.muted = true; v.playsInline = true; v.preload = 'none';
     v.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;pointer-events:none;background:#fff'; stage.appendChild(v); return v; };
   const SEGS = [];
   cuts.forEach((s, k) => {
     const c = cfg[String(k + 1)] || {}; let start = s.t0;
-    if (c.pre) { SEGS.push({ v: mkVideo(c.pre), t0: c.pre_t0, t1: c.pre_t0 + c.pre_len, src: 0, fi: 0, fo: 0, aud: csAud[0], ain: 0 }); start = c.pre_t0 + c.pre_len; }
-    SEGS.push({ v: mkVideo(`cs${k + 1}.mp4`), t0: start, t1: s.t1, src: c.in || 0, fi: 0.3, fo: 0.3, aud: csAud[k === 0 ? 1 : 2], ain: c.in || 0 });
+    if (c.pre) { SEGS.push({ v: mkVideo(c.pre), t0: c.pre_t0, t1: c.pre_t0 + c.pre_len, src: 0, fi: 0, fo: 0, audK: 0, ain: 0 }); start = c.pre_t0 + c.pre_len; }
+    SEGS.push({ v: mkVideo(`cs${k + 1}.mp4`), t0: start, t1: s.t1, src: c.in || 0, fi: 0.3, fo: 0.3, audK: k === 0 ? 1 : 2, ain: c.in || 0 });
   });
   const syncVideos = t => {
     for (const s of SEGS) {
+      if (!s.req && t > s.t0 - 60) { s.req = true; s.v.preload = 'auto'; s.v.load(); }   // 提前一分钟开始下载，别和开局抢带宽
       const want = s.src + (t - s.t0), on = t >= s.t0 && t < s.t1 + 0.034;
       if (!on) { if (!s.v.paused) s.v.pause(); s.v.style.opacity = 0;
         if (t > s.t0 - 1.5 && t < s.t0 && Math.abs(s.v.currentTime - s.src) > 0.05) s.v.currentTime = s.src;   // 提前定位，免得开播卡顿
@@ -200,12 +212,16 @@
 
   // ---------- 流程：标题 → 选人（←/→ 切换，ENTER 开始）→ 游戏 ⇄ 暂停 → 结算 / 失败 ----------
   let phase = 'title';
+  // 无敌模式：血量见底也不判失败（想看完下半场时用）。G 键或选人界面左上的开关切换，记在本机
+  let GOD = Q.has('god') || localStorage.getItem('ep2_god') === '1';
+  const toggleGod = () => { GOD = !GOD; localStorage.setItem('ep2_god', GOD ? '1' : '0'); play(SFX.pick, AC.currentTime, SFXB); };
+  const GOD_BTN = [50, 130, 330, 70];
   const FROM_Q = +Q.get('from') || 0;
   const ORDER = ['chen', 'tang'];
   let selT0 = 0, selVoice = null, preview = null;
   const selClock = () => performance.now() / 1000 - selT0;
   function say(who, at) {
-    const v = SEL_V[who]; if (!v) return;
+    const v = SEL_V[who]; if (!v || !v.buf) return;
     try { selVoice?.stop(); } catch (e) {}
     selVoice = play(v.buf, AC.currentTime + 0.25, VOX);
     window.__sel.line = { t: at + 0.25, dur: v.dur, text: v.text };
@@ -213,12 +229,16 @@
   function enterSelect() {
     AC.resume(); phase = 'select'; selT0 = performance.now() / 1000;
     window.__sel = { cur: 'chen', prev: null, dir: 1, swT: 0, prevT0: 0, line: null, goT: null, clock: 0 };
-    // 选人时放一段副歌试听（循环），淡入
+    say('chen', 0.3);
+    startPreview();
+  }
+  function startPreview() {   // 选人时放一段副歌试听（循环），淡入；音乐还没下完就等下完再放
+    if (!music) { assets.then(() => { if (phase === 'select') startPreview(); }); return; }
+    if (preview) return;
     preview = AC.createBufferSource(); preview.buffer = music; preview.loop = true;
     const A = C.bar0, B = Math.min(music.duration, A + 16 * C.beat * 4); preview.loopStart = A; preview.loopEnd = B;
     const pg = AC.createGain(); pg.gain.setValueAtTime(0, AC.currentTime); pg.gain.linearRampToValueAtTime(0.6, AC.currentTime + 1);
     preview.connect(pg); pg.connect(MUS); preview.start(AC.currentTime, A); preview.g = pg;
-    say('chen', 0.3);
   }
   function switchChar(dir) {
     const S = window.__sel, c = selClock();
@@ -227,11 +247,13 @@
     Object.assign(S, { prev: S.cur, prevT0: S.swT, cur: next, dir, swT: c });
     play(SFX.whoosh, AC.currentTime, SFXB); say(next, c);
   }
+  let pendingStart = false;
   function confirmSelect() {
+    if (!ASSETS_OK) { if (!pendingStart) { pendingStart = true; play(SFX.pick, AC.currentTime, SFXB); assets.then(() => phase === 'select' && confirmSelect()); } return; }
     const S = window.__sel, c = selClock(), FROM = SEL_T1 - 1.0, d = c - FROM;
     // 把选人画面的时间换算到游戏时间轴：ENTER 闪一下 → 白闪 → 开跑
     S.swT -= d; S.prevT0 -= d; if (S.line) S.line.t -= d; S.goT = FROM; S.clock = null;
-    preview.g.gain.setTargetAtTime(0, AC.currentTime, 0.12); preview.stop(AC.currentTime + 0.6);
+    if (preview) { preview.g.gain.setTargetAtTime(0, AC.currentTime, 0.12); preview.stop(AC.currentTime + 0.6); }
     play(SFX.pick, AC.currentTime, SFXB);
     start(FROM);
   }
@@ -265,10 +287,11 @@
     const el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen;
     try { const p = rq && rq.call(el, { navigationUI: 'hide' }); p && p.then && p.then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); } catch (e) {}
   }
-  function begin() { goFullscreen(); if (FROM_Q) { AC.resume(); start(FROM_Q); } else enterSelect(); }
+  function begin() { goFullscreen(); if (FROM_Q) { AC.resume(); assets.then(() => start(FROM_Q)); phase = 'wait'; } else enterSelect(); }
   addEventListener('keydown', e => {
     if (e.repeat) return;
     const c = e.code;
+    if (c === 'KeyG' && (phase === 'title' || phase === 'select' || phase === 'paused')) { toggleGod(); return; }
     if (phase === 'title') { if (KEYS[c] || OK(c)) { e.preventDefault(); begin(); } return; }
     if (phase === 'select') {
       if (c === 'ArrowLeft' || c === 'KeyA') switchChar(-1);
@@ -300,7 +323,8 @@
     const r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
     if (phase === 'title') { begin(); return; }
     if (phase === 'select') {
-      if (x > 1460 && y > 960) confirmSelect();
+      if (inR(x, y, GOD_BTN)) toggleGod();
+      else if (x > 1460 && y > 960) confirmSelect();
       else if (x < 420) switchChar(-1);
       else if (x > 900 && x < 1300 && y > 420 && y < 700) switchChar(1);
       return;
@@ -353,11 +377,28 @@
     g.save(); g.translate(W / 2, 600); g.scale(p, p); text(TOUCH ? '点击屏幕开始' : '按任意键或点击屏幕', 0, 0, 72, '#ff5fc8', '#fff', 10); g.restore();
     if (TOUCH) {
       text('左手按左半屏 ＝ 上（空中）　　右手按右半屏 ＝ 下（地面）', W / 2, 760, 44, '#fff', '#3a0636', 6);
-      text('连打时狂点　　右上角暂停　　建议横屏、戴耳机', W / 2, 840, 36, '#cfc6ff', '#3a0636', 5);
+      text('连打时狂点　　右上角暂停　　选人界面可开无敌模式', W / 2, 840, 36, '#cfc6ff', '#3a0636', 5);
     } else {
       text('F / D / ↑ ＝ 上（空中）　　J / K / ↓ ＝ 下（地面）　　连打时随便狂按', W / 2, 760, 40, '#fff', '#3a0636', 6);
-      text('Esc / P 暂停　　鼠标：点左半屏 / 右半屏　　判定偏了可在网址后加 &offset=毫秒', W / 2, 830, 32, '#cfc6ff', '#3a0636', 5);
+      text('Esc / P 暂停　　G 无敌模式（不会失败）　　鼠标：点左半屏 / 右半屏　　判定偏了可在网址后加 &offset=毫秒', W / 2, 830, 32, '#cfc6ff', '#3a0636', 5);
     }
+  }
+  function loadBar() {   // 选人画面底部：后台还在下载时显示进度
+    if (ASSETS_OK) return;
+    const p = assetProg();
+    g.save(); g.fillStyle = 'rgba(10,5,30,.75)'; g.fillRect(0, 0, W, 10); g.fillStyle = '#ffe14d'; g.fillRect(0, 0, W * p, 10);
+    if (pendingStart) { g.fillStyle = 'rgba(10,5,30,.55)'; g.fillRect(0, 0, W, H);
+      text(`加载中 ${Math.round(p * 100)}%　马上开始`, W / 2, 540, 64, '#fff', '#ff3fa8', 9); }
+    else text(`资源下载中 ${Math.round(p * 100)}%`, 1700, 960, 30, '#ffe14d', '#1a0b3d', 5);
+    g.restore();
+  }
+  function godBtn() {
+    const [x, y, w, h] = GOD_BTN;
+    g.save(); g.fillStyle = GOD ? '#ffe14d' : 'rgba(10,5,40,.55)'; g.beginPath(); g.roundRect(x, y, w, h, 35); g.fill();
+    g.lineWidth = 4; g.strokeStyle = GOD ? '#fff' : '#7f6fd8'; g.stroke();
+    g.fillStyle = GOD ? '#7a1fff' : '#cfc6ff'; g.beginPath(); g.arc(GOD ? x + w - 35 : x + 35, y + h / 2, 24, 0, 7); g.fill();
+    text(GOD ? '无敌模式 开' : '无敌模式 关', GOD ? x + w / 2 - 22 : x + w / 2 + 22, y + h / 2 + 12, 32, GOD ? '#7a1fff' : '#fff', GOD ? '#fff' : '#1a0b3d', 4);
+    g.restore();
   }
   function selectHint(c) {
     g.save(); g.globalAlpha = clamp((c - 1) / 0.5, 0, 1) * (0.75 + 0.25 * Math.sin(c * 4));
@@ -377,6 +418,7 @@
     dim(0.62);
     text('暂停', W / 2, 420, 130, '#fff', '#ff3fa8', 14);
     button(BTN_RESUME, '继续（Esc）', '#ff3fa8'); button(BTN_RETRY, '重新开始（R）', '#5a3cc8');
+    text(GOD ? '无敌模式：开（G 切换）' : '无敌模式：关（G 切换）', W / 2, 880, 36, GOD ? '#ffe14d' : '#cfc6ff', '#1a0b3d', 5);
   }
   function countdown() {
     const e = (performance.now() - cdT0) / 1000, n = 3 - Math.floor(e / 0.6);
@@ -426,7 +468,8 @@
     const pr = portrait(); rotateHint(pr);
     if (pr) { if (phase === 'game') pauseGame(); requestAnimationFrame(loop); return; }
     if (phase === 'title') titleScreen(ts / 1000);
-    else if (phase === 'select') { const c = selClock(); window.__sel.clock = c; window.drawFrame(1.0); g.setTransform(1, 0, 0, 1, 0, 0); selectHint(c); }
+    else if (phase === 'select') { const c = selClock(); window.__sel.clock = c; window.drawFrame(1.0); g.setTransform(1, 0, 0, 1, 0, 0); selectHint(c); godBtn(); loadBar(); }
+    else if (phase === 'wait') { titleScreen(ts / 1000); loadBar(); }
     else if (phase === 'game') {
       const t = Math.min(now(), C.dur);
       update(t); memSched(t); window.drawFrame(Math.max(0, t)); syncVideos(t);
@@ -434,7 +477,8 @@
       const sc = sceneAt(t);
       if (['run', 'boss1', 'boss2'].includes(sc.id)) {
         pauseBtn(); if (TOUCH) vButtons();
-        if (!AUTOPLAY) { const st = stateAt(t); if (st.hp.chen <= 0 || st.hp.tang <= 0) fail(t, st); }
+        if (!AUTOPLAY && !GOD) { const st = stateAt(t); if (st.hp.chen <= 0 || st.hp.tang <= 0) fail(t, st); }
+        if (GOD) text('无敌模式', 120, 178, 28, '#ffe14d', '#1a0b3d', 5);
       }
       if (t >= C.dur - 0.01) text('按 R 再来一局', W / 2, 60, 44, '#fff', '#7a0040', 6);
     } else if (phase === 'paused' || phase === 'countdown') {

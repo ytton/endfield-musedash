@@ -1,16 +1,1 @@
-{
- "fps": 24,
- "frames": 16,
- "w": 322,
- "h": 380,
- "charFrac": 0.887240356083086,
- "footFrac": 0.9910979228486647,
- "anchorX": 0.5244755244755245,
- "src": "chen_run_v2.mp4",
- "loop": [
-  20,
-  36
- ],
- "once": false,
- "rate": 0.9449
-}
+{"fps": 24, "frames": 16, "w": 322, "h": 380, "charFrac": 0.887240356083086, "footFrac": 0.9910979228486647, "anchorX": 0.5244755244755245, "src": "chen_run_v2.mp4", "loop": [20, 36], "once": false, "rate": 0.9449, "atlas": {"n": 1, "fw": 258, "fh": 304, "cols": 15, "rows": 13, "pad": 2}}

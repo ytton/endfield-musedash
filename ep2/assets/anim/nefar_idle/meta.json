@@ -1,16 +1,1 @@
-{
- "fps": 24,
- "frames": 75,
- "w": 352,
- "h": 440,
- "charFrac": 0.9665551839464883,
- "footFrac": 0.9899665551839465,
- "anchorX": 0.35564853556485354,
- "src": "nefar_idle.mp4",
- "loop": [
-  26,
-  101
- ],
- "once": false,
- "rate": 1.0
-}
+{"fps": 24, "frames": 75, "w": 352, "h": 440, "charFrac": 0.9665551839464883, "footFrac": 0.9899665551839465, "anchorX": 0.35564853556485354, "src": "nefar_idle.mp4", "loop": [26, 101], "once": false, "rate": 1.0, "atlas": {"n": 1, "fw": 282, "fh": 352, "cols": 14, "rows": 11, "pad": 2}}

@@ -1,16 +1,1 @@
-{
- "fps": 24,
- "frames": 22,
- "w": 430,
- "h": 380,
- "charFrac": 0.890728476821192,
- "footFrac": 0.9900662251655629,
- "anchorX": 0.4992690058479532,
- "src": "tang_knock.mp4",
- "loop": [
-  8,
-  30
- ],
- "once": true,
- "rate": 1.0
-}
+{"fps": 24, "frames": 22, "w": 430, "h": 380, "charFrac": 0.890728476821192, "footFrac": 0.9900662251655629, "anchorX": 0.4992690058479532, "src": "tang_knock.mp4", "loop": [8, 30], "once": true, "rate": 1.0, "atlas": {"n": 1, "fw": 344, "fh": 304, "cols": 11, "rows": 13, "pad": 2}}

@@ -1,16 +1,1 @@
-{
- "fps": 24,
- "frames": 32,
- "w": 358,
- "h": 380,
- "charFrac": 0.9669669669669669,
- "footFrac": 0.990990990990991,
- "anchorX": 0.55103668261563,
- "src": "tang_jam.mp4",
- "loop": [
-  86,
-  118
- ],
- "once": true,
- "rate": 1.3
-}
+{"fps": 24, "frames": 32, "w": 358, "h": 380, "charFrac": 0.9669669669669669, "footFrac": 0.990990990990991, "anchorX": 0.55103668261563, "src": "tang_jam.mp4", "loop": [86, 118], "once": true, "rate": 1.3, "atlas": {"n": 1, "fw": 286, "fh": 304, "cols": 14, "rows": 13, "pad": 2}}

@@ -1,16 +1,1 @@
-{
- "fps": 24,
- "frames": 24,
- "w": 354,
- "h": 440,
- "charFrac": 0.9697986577181208,
- "footFrac": 0.9899328859060402,
- "anchorX": 0.5417536534446764,
- "src": "nefar_hurt.mp4",
- "loop": [
-  14,
-  38
- ],
- "once": false,
- "rate": 1.5
-}
+{"fps": 24, "frames": 24, "w": 354, "h": 440, "charFrac": 0.9697986577181208, "footFrac": 0.9899328859060402, "anchorX": 0.5417536534446764, "src": "nefar_hurt.mp4", "loop": [14, 38], "once": false, "rate": 1.5, "atlas": {"n": 1, "fw": 283, "fh": 352, "cols": 14, "rows": 11, "pad": 2}}

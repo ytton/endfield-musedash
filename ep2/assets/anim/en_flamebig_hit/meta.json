@@ -1,16 +1,1 @@
-{
- "fps": 24,
- "frames": 38,
- "w": 663,
- "h": 380,
- "charFrac": 0.9315068493150684,
- "footFrac": 0.9863013698630136,
- "anchorX": 0.3632198952879581,
- "src": "en_flamebig_hit.mp4",
- "loop": [
-  82,
-  120
- ],
- "once": false,
- "rate": 1.2
-}
+{"fps": 24, "frames": 38, "w": 663, "h": 380, "charFrac": 0.9315068493150684, "footFrac": 0.9863013698630136, "anchorX": 0.3632198952879581, "src": "en_flamebig_hit.mp4", "loop": [82, 120], "once": false, "rate": 1.2, "atlas": {"n": 1, "fw": 530, "fh": 304, "cols": 7, "rows": 13, "pad": 2}}

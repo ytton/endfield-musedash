@@ -1,16 +1,1 @@
-{
- "fps": 24,
- "frames": 54,
- "w": 589,
- "h": 380,
- "charFrac": 0.7844112769485904,
- "footFrac": 0.9900497512437811,
- "anchorX": 0.4021390374331551,
- "src": "en_brute_ko.mp4",
- "loop": [
-  8,
-  62
- ],
- "once": true,
- "rate": 3.2
-}
+{"fps": 24, "frames": 54, "w": 589, "h": 380, "charFrac": 0.7844112769485904, "footFrac": 0.9900497512437811, "anchorX": 0.4021390374331551, "src": "en_brute_ko.mp4", "loop": [8, 62], "once": true, "rate": 3.2, "atlas": {"n": 1, "fw": 471, "fh": 304, "cols": 8, "rows": 13, "pad": 2}}

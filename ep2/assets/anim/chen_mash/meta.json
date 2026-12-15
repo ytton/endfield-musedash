@@ -1,16 +1,1 @@
-{
- "fps": 24,
- "frames": 52,
- "w": 416,
- "h": 380,
- "charFrac": 0.7816993464052288,
- "footFrac": 0.9921568627450981,
- "anchorX": 0.425417661097852,
- "src": "chen_mash.mp4",
- "loop": [
-  70,
-  122
- ],
- "once": false,
- "rate": 1.3
-}
+{"fps": 24, "frames": 52, "w": 416, "h": 380, "charFrac": 0.7816993464052288, "footFrac": 0.9921568627450981, "anchorX": 0.425417661097852, "src": "chen_mash.mp4", "loop": [70, 122], "once": false, "rate": 1.3, "atlas": {"n": 1, "fw": 333, "fh": 304, "cols": 12, "rows": 13, "pad": 2}}

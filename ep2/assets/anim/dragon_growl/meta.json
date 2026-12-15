@@ -1,16 +1,1 @@
-{
- "fps": 24,
- "frames": 75,
- "w": 736,
- "h": 440,
- "charFrac": 0.9779411764705882,
- "footFrac": 0.9889705882352942,
- "anchorX": 0.5038461538461538,
- "src": "dragon_idle.mp4",
- "loop": [
-  29,
-  104
- ],
- "once": false,
- "rate": 1.0
-}
+{"fps": 24, "frames": 75, "w": 736, "h": 440, "charFrac": 0.9779411764705882, "footFrac": 0.9889705882352942, "anchorX": 0.5038461538461538, "src": "dragon_idle.mp4", "loop": [29, 104], "once": false, "rate": 1.0, "atlas": {"n": 2, "fw": 589, "fh": 352, "cols": 6, "rows": 11, "pad": 2}}

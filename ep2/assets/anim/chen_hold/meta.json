@@ -1,16 +1,1 @@
-{
- "fps": 24,
- "frames": 35,
- "w": 650,
- "h": 380,
- "charFrac": 0.9950166112956811,
- "footFrac": 0.9900332225913622,
- "anchorX": 0.516504854368932,
- "src": "chen_hold.mp4",
- "loop": [
-  90,
-  125
- ],
- "once": false,
- "rate": 1.0
-}
+{"fps": 24, "frames": 35, "w": 650, "h": 380, "charFrac": 0.9950166112956811, "footFrac": 0.9900332225913622, "anchorX": 0.516504854368932, "src": "chen_hold.mp4", "loop": [90, 125], "once": false, "rate": 1.0, "atlas": {"n": 1, "fw": 520, "fh": 304, "cols": 7, "rows": 13, "pad": 2}}

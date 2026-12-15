@@ -9,7 +9,7 @@ html,body{margin:0;background:#000;overflow:hidden}
 canvas{display:block}
 </style></head>
 <body><canvas id="c" width="1920" height="1080"></canvas>
-<script>window.IMG_EXT = 'webp';</script>
+<script>window.IMG_EXT = 'webp'; window.AUDIO_MP3 = true;</script>
 <script>
 // 第二集：喵斯快跑式双轨跑酷。每一帧都是时间 t 的纯函数：drawFrame(t)。
 const W = 1920, H = 1080;
@@ -62,12 +62,20 @@ async function loadAnims(keys, quiet) {
       const r = await fetch('../assets/anim/' + k + '/meta.json'); if (!r.ok) return;
       const m = await r.json();
       const lf = quiet ? (src => { const i = new Image(); i.src = src.replace(/\.png$/, '.' + EXT); return i.decode().then(() => i); }) : load;
+      if (m.atlas) {   // 网页版：帧打包成几张大图集，少发请求
+        const A = m.atlas, per = A.cols * A.rows, cw = A.fw + 2 * A.pad, ch = A.fh + 2 * A.pad;
+        m.sheets = await Promise.all([...Array(A.n).keys()].map(s => lf('../assets/anim/' + k + '/atlas_' + s + '.png')));
+        m.img = [...Array(m.frames).keys()].map(i => { const j = i % per;
+          return { sheet: m.sheets[Math.floor(i / per)], sx: (j % A.cols) * cw + A.pad, sy: Math.floor(j / A.cols) * ch + A.pad, width: A.fw, height: A.fh }; });
+      } else
       m.img = await Promise.all([...Array(m.frames).keys()].map(i => lf('../assets/anim/' + k + '/f_' + String(i).padStart(3, '0') + '.png')));
       ANIM[k] = m;
     } catch (e) {}
   }));
 }
-function dropAnims(keys) { for (const k of keys) { const m = ANIM[k]; if (!m) continue; delete ANIM[k]; for (const i of m.img) i.src = ''; m.img.length = 0; } }
+// 动画帧：单张图片，或网页版图集里的一格 { sheet, sx, sy, width, height }
+function dimg(fr, x, y, w, h) { if (fr.sheet) g.drawImage(fr.sheet, fr.sx, fr.sy, fr.width, fr.height, x, y, w, h); else g.drawImage(fr, x, y, w, h); }
+function dropAnims(keys) { for (const k of keys) { const m = ANIM[k]; if (!m) continue; delete ANIM[k]; for (const i of (m.sheets || m.img)) i.src = ''; m.img.length = 0; } }
 window.ANIMS_ALL = ANIMS; window.loadAnims = loadAnims; window.dropAnims = dropAnims; window.ANIM_GROUP = ANIM_GROUP;
 window.ready = (async () => {
   C = await (await fetch('chart.json')).json();
@@ -80,7 +88,8 @@ window.ready = (async () => {
     (async () => { try { IMG.victory_art = await load('../assets/victory/victory_art.png'); } catch (e) {} })(),
   ]);
   // 可玩版只先加载开局要用的动画，其余由 play.js 按进度 loadAnims / dropAnims（全部解码要 2.7 GB 内存，手机会被杀掉白屏）
-  await loadAnims(PLAY ? ANIMS.filter(k => ANIM_GROUP(k) === 'base' || ANIM_GROUP(k) === 'select') : ANIMS);
+  if (!PLAY) await loadAnims(ANIMS);
+  else for (const k of ['chen', 'tang']) { try { IMG['still_' + k] = await load('../assets/anim/select_' + k + '/still.png'); } catch (e) {} }   // 选人立绘先用第一帧，动画后台下
   if (IMG.it_ghost) IMG.en_ghost = IMG.it_ghost;
   for (const k of BGS) {            // 镜像一份，交替平铺让接缝连续
     const m = document.createElement('canvas'); m.width = W; m.height = H;
@@ -111,7 +120,7 @@ function sprite(k, x, footY, h, opt = {}) {
     if (opt.sq) g.scale(1 + opt.sq, 1 - opt.sq);
     g.globalAlpha = opt.alpha ?? 1;
     if (opt.glow) { g.shadowColor = opt.glow; g.shadowBlur = 30; }
-    g.drawImage(im, -ww * (an.anchorX ?? 0.5), -hh, ww, hh); g.restore(); return;
+    dimg(im, -ww * (an.anchorX ?? 0.5), -hh, ww, hh); g.restore(); return;
   }
   if (!im) return;
   const s = h / im.height, w = im.width * s;
@@ -899,11 +908,15 @@ const SEL = {
   tang: { name: '汤汤', title: '清波寨大当家', lane: '空中轨 · 双枪', skill: '技能：踏潮卷浪——FEVER 时水花加倍', col: '#ffd84d' },
 };
 function selPortrait(key, t0, t, x, alpha) {
-  const an = ANIM['select_' + key]; if (!an) { sprite(key + '_run', x, 900, 600, {}); return; }
+  const an = ANIM['select_' + key];
+  if (!an) { const st = IMG['still_' + key];
+    if (st) { const ww = st.width * 1080 / st.height; g.save(); g.globalAlpha = alpha; g.drawImage(st, x - ww / 2, 30, ww, 1080); g.restore(); }
+    else sprite(key + '_run', x, 900, 600, {});
+    return; }
   let i = clamp(Math.floor((t - t0) * an.fps), 0, an.frames - 1);
   if (window.__sel) { const k = Math.max(0, Math.floor((t - t0) * an.fps)), L = an.frames - 1; i = L - Math.abs((k % (2 * L)) - L); }   // 可玩版：来回循环
   const im = an.img[i], hh = 1080, ww = im.width * hh / im.height;
-  g.save(); g.globalAlpha = alpha; g.drawImage(im, x - ww / 2, 30, ww, hh); g.restore();
+  g.save(); g.globalAlpha = alpha; dimg(im, x - ww / 2, 30, ww, hh); g.restore();
 }
 // 可玩版用 window.__sel = { cur, prev, dir, swT, line, goT, clock } 由玩家左右切换；成片渲染没有它，照剧本 3.2 秒自动换人
 function drawSelect(t) {
@@ -1030,7 +1043,7 @@ function drawVictory(t, st) {
     if (an) {   // 整幅立绘：按原视频画面铺满 1920×1080，用 meta.box 放回裁切位置；先播一遍，播完停在最后一帧
       const i = clamp(Math.floor((u - 0.25) * an.fps), 0, an.frames - 1), im = an.img[i];
       const hh = 1060, ww = im.width * hh / im.height;   // 立绘高度铺满画面，水平居中在扇面里
-      g.drawImage(im, CX - ww / 2 + 30, 40 + (1 - ap) * 160, ww, hh);
+      dimg(im, CX - ww / 2 + 30, 40 + (1 - ap) * 160, ww, hh);
     }
     else if (IMG.victory_art) { const im = IMG.victory_art, hh = 1080, ww = im.width * hh / im.height; g.drawImage(im, CX - ww / 2, (1 - ap) * 160 + 20, ww, hh); }
     g.restore();

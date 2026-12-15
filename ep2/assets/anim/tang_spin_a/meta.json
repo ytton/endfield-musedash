@@ -1,16 +1,1 @@
-{
- "fps": 24,
- "frames": 13,
- "w": 454,
- "h": 380,
- "charFrac": 0.9072512647554806,
- "footFrac": 0.9898819561551433,
- "anchorX": 0.4802538787023977,
- "src": "tang_spin.mp4",
- "loop": [
-  38,
-  51
- ],
- "once": true,
- "rate": 1.7
-}
+{"fps": 24, "frames": 13, "w": 454, "h": 380, "charFrac": 0.9072512647554806, "footFrac": 0.9898819561551433, "anchorX": 0.4802538787023977, "src": "tang_spin.mp4", "loop": [38, 51], "once": true, "rate": 1.7, "atlas": {"n": 1, "fw": 363, "fh": 304, "cols": 11, "rows": 13, "pad": 2}}

@@ -1,16 +1,1 @@
-{
- "fps": 24,
- "frames": 14,
- "w": 401,
- "h": 380,
- "charFrac": 0.8422535211267606,
- "footFrac": 0.9915492957746479,
- "anchorX": 0.442,
- "src": "chen_air_c.mp4",
- "loop": [
-  22,
-  36
- ],
- "once": true,
- "rate": 1.9
-}
+{"fps": 24, "frames": 14, "w": 401, "h": 380, "charFrac": 0.8422535211267606, "footFrac": 0.9915492957746479, "anchorX": 0.442, "src": "chen_air_c.mp4", "loop": [22, 36], "once": true, "rate": 1.9, "atlas": {"n": 1, "fw": 321, "fh": 304, "cols": 12, "rows": 13, "pad": 2}}
