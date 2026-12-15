@@ -73,9 +73,10 @@
   const SEL_T1 = C.scenes[0].t1, SEL_V = {};
   for (const v of C.voice) if (v.t < SEL_T1) SEL_V[v.who] = v;
   C.voice = C.voice.filter(v => v.t >= SEL_T1);
+  const LIVE = new Set();
   const play = (buf, when, out, offset = 0, dur) => { if (!buf) return;
     const late = Math.max(0, AC.currentTime - when); if (offset + late >= buf.duration || (dur != null && late >= dur)) return;
-    const s = AC.createBufferSource(); s.buffer = buf; s.connect(out);
+    const s = AC.createBufferSource(); s.buffer = buf; s.connect(out); LIVE.add(s); s.onended = () => LIVE.delete(s);
     s.start(Math.max(AC.currentTime, when), offset + late, dur != null ? dur - late : undefined); return s; };
 
   // ---------- 过场视频 ----------
@@ -279,8 +280,62 @@
     play(TEASE[failWho === 'chen' ? 'chen_ouch' : 'tang_wa'], AC.currentTime + 0.5, solo);
   }
 
+  // ---------- 重开：清掉判定和排好的声音，从选人结束处重新开跑（不刷新页面，免得网慢时重新下载） ----------
+  function restart() {
+    for (const s of LIVE) { try { s.stop(); } catch (e) {} } LIVE.clear();
+    master.gain.cancelScheduledValues(AC.currentTime); master.gain.value = 1;
+    for (const n of C.notes) { for (const k of ['result', 'miss', 'jt', 'rt', 'hj', 'heldLane', 'done', 'lastPress', 'autoSkip', 'parried']) delete n[k]; n.presses = 0; }
+    C.voice = C.voice.filter(v => !v.player);
+    window.__empty.length = 0; lastTease = -99; held.air = held.ground = false; pendingStart = false; pt.clear();
+    for (const sg of SEGS) { sg.v.pause(); sg.v.style.opacity = 0; }
+    for (const k in gs) if (gs[k] === 'dropped' && k !== 'select') delete gs[k];   // 释放过的动画组按进度重新加载（选人立绘不用再下）
+    gs.select = 'dropped';
+    T0 = null; AC.resume();
+    start(window.__sel ? SEL_T1 - 1.0 : FROM_Q);
+  }
+  const canRestart = () => ['game', 'paused', 'countdown', 'failed'].includes(phase);
+
+  // ---------- 按键设置（电脑）：上 / 下各两个键，存在本机；方向键 ↑ ↓ 始终可用 ----------
+  const DEF_KEYS = { air: ['KeyF', 'KeyD'], ground: ['KeyJ', 'KeyK'] };
+  const RESERVED = ['KeyR', 'KeyP', 'KeyG', 'KeyC', 'Escape', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'];
+  let BIND; try { BIND = JSON.parse(localStorage.getItem('ep2_keys')); } catch (e) {}
+  if (!BIND || !BIND.air || !BIND.ground) BIND = JSON.parse(JSON.stringify(DEF_KEYS));
+  let KEYS = {};
+  const rebuildKeys = () => { KEYS = { ArrowUp: 'air', ArrowDown: 'ground' }; for (const l of ['air', 'ground']) for (const k of BIND[l]) if (k) KEYS[k] = l; };
+  rebuildKeys();
+  const keyName = c => !c ? '—' : ({ Space: '空格', Enter: '回车', ShiftLeft: '左Shift', ShiftRight: '右Shift', ControlLeft: '左Ctrl', ControlRight: '右Ctrl',
+    AltLeft: '左Alt', AltRight: '右Alt', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', BracketLeft: '[', BracketRight: ']',
+    Backslash: '\\', Minus: '-', Equal: '=', Backquote: '`' })[c] || c.replace(/^Key|^Digit|^Numpad/, m => m === 'Numpad' ? '小键盘' : '');
+  const keysText = l => BIND[l].filter(Boolean).map(keyName).concat(l === 'air' ? '↑' : '↓').join(' / ');
+  let waitKey = null;   // [lane, slot]：正在等玩家按新键
+  const KB_SLOT = (li, i) => [820 + i * 300, 360 + li * 190, 260, 120];
+  const KB_RESET = [560, 820, 380, 100], KB_DONE = [1000, 820, 380, 100], KB_BTN = [50, 215, 330, 70];
+  function openKeys() { if (TOUCH) return; phase = 'keys'; waitKey = null; }
+  function setKey(code) {
+    const [l, i] = waitKey; waitKey = null;
+    if (RESERVED.includes(code)) return;
+    for (const L of ['air', 'ground']) BIND[L] = BIND[L].map(k => k === code ? null : k);
+    BIND[l][i] = code; localStorage.setItem('ep2_keys', JSON.stringify(BIND)); rebuildKeys();
+    play(SFX.pick, AC.currentTime, SFXB);
+  }
+  function keysScreen() {
+    dim(0.85);
+    text('按键设置', W / 2, 220, 90, '#fff', '#ff3fa8', 12);
+    [['air', '上（空中）', '#5fd3ff'], ['ground', '下（地面）', '#ff5fc8']].forEach(([l, lab, col], li) => {
+      text(lab, 640, 360 + li * 190 + 78, 56, col, '#1a0b3d', 8);
+      for (let i = 0; i < 2; i++) {
+        const [x, y, w, h] = KB_SLOT(li, i), wait = waitKey && waitKey[0] === l && waitKey[1] === i;
+        g.save(); g.fillStyle = wait ? '#ffe14d' : 'rgba(255,255,255,.12)'; g.beginPath(); g.roundRect(x, y, w, h, 20); g.fill();
+        g.lineWidth = 5; g.strokeStyle = col; g.stroke(); g.restore();
+        text(wait ? '按新键…' : keyName(BIND[l][i]), x + w / 2, y + h / 2 + 20, wait ? 44 : 60, wait ? '#7a1fff' : '#fff', '#1a0b3d', 6);
+      }
+      text(l === 'air' ? '+ ↑' : '+ ↓', 1460, 360 + li * 190 + 80, 52, '#cfc6ff', '#1a0b3d', 6);
+    });
+    button(KB_RESET, '恢复默认', '#5a3cc8'); button(KB_DONE, '完成（Esc）', '#ff3fa8');
+    text('点格子再按想用的键；方向键 ↑ ↓ 始终可用。R / P / G / C / Esc / 左右方向键 留给菜单，不能绑定', W / 2, 1000, 30, '#cfc6ff', '#1a0b3d', 5);
+  }
+
   // ---------- 输入 ----------
-  const KEYS = { KeyF: 'air', KeyD: 'air', KeyW: 'air', ArrowUp: 'air', KeyJ: 'ground', KeyK: 'ground', KeyS: 'ground', ArrowDown: 'ground' };
   const OK = c => c === 'Enter' || c === 'Space' || c === 'NumpadEnter';
   function goFullscreen() {
     if (!TOUCH || document.fullscreenElement) return;
@@ -291,21 +346,27 @@
   addEventListener('keydown', e => {
     if (e.repeat) return;
     const c = e.code;
+    if (phase === 'keys') {
+      e.preventDefault();
+      if (waitKey) { if (c === 'Escape') waitKey = null; else setKey(c); }
+      else if (c === 'Escape' || OK(c)) phase = 'select';
+      return;
+    }
     if (c === 'KeyG' && (phase === 'title' || phase === 'select' || phase === 'paused')) { toggleGod(); return; }
+    if (c === 'KeyC' && phase === 'select') { openKeys(); return; }
+    if (c === 'KeyR' && canRestart()) { e.preventDefault(); restart(); return; }
     if (phase === 'title') { if (KEYS[c] || OK(c)) { e.preventDefault(); begin(); } return; }
     if (phase === 'select') {
       if (c === 'ArrowLeft' || c === 'KeyA') switchChar(-1);
       else if (c === 'ArrowRight' || c === 'KeyD') switchChar(1);
-      else if (OK(c) || c === 'KeyF' || c === 'KeyJ') confirmSelect();
+      else if (OK(c) || KEYS[c]) confirmSelect();
       else return;
       e.preventDefault(); return;
     }
-    if (c === 'KeyR' && phase !== 'game') { location.reload(); return; }
     if (phase === 'paused') { if (c === 'Escape' || c === 'KeyP' || OK(c)) resumeGame(); e.preventDefault(); return; }
-    if (phase === 'failed') { if (OK(c)) location.reload(); return; }
+    if (phase === 'failed') { if (OK(c) && performance.now() - failT > 1200) restart(); return; }
     if (phase !== 'game') return;
     if (c === 'Escape' || c === 'KeyP') { pauseGame(); e.preventDefault(); return; }
-    if (c === 'KeyR' && now() >= C.dur - 0.01) { location.reload(); return; }
     const lane = KEYS[c]; if (!lane) return;
     e.preventDefault(); press(lane);
   });
@@ -322,18 +383,25 @@
     e.preventDefault();
     const r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
     if (phase === 'title') { begin(); return; }
+    if (phase === 'keys') {
+      if (inR(x, y, KB_RESET)) { BIND = JSON.parse(JSON.stringify(DEF_KEYS)); localStorage.removeItem('ep2_keys'); rebuildKeys(); waitKey = null; }
+      else if (inR(x, y, KB_DONE)) phase = 'select';
+      else { waitKey = null; for (const li of [0, 1]) for (const i of [0, 1]) if (inR(x, y, KB_SLOT(li, i))) waitKey = [li ? 'ground' : 'air', i]; }
+      return;
+    }
     if (phase === 'select') {
       if (inR(x, y, GOD_BTN)) toggleGod();
+      else if (!TOUCH && inR(x, y, KB_BTN)) openKeys();
       else if (x > 1460 && y > 960) confirmSelect();
       else if (x < 420) switchChar(-1);
       else if (x > 900 && x < 1300 && y > 420 && y < 700) switchChar(1);
       return;
     }
-    if (phase === 'paused') { if (inR(x, y, BTN_RESUME)) resumeGame(); else if (inR(x, y, BTN_RETRY)) location.reload(); return; }
-    if (phase === 'failed') { if (performance.now() - failT > 1200) location.reload(); return; }
+    if (phase === 'paused') { if (inR(x, y, BTN_RESUME)) resumeGame(); else if (inR(x, y, BTN_RETRY)) restart(); return; }
+    if (phase === 'failed') { if (performance.now() - failT > 1200) restart(); return; }
     if (phase !== 'game') return;
     if (Math.hypot(x - PB.x, y - PB.y) < PB.r + 20) { pauseGame(); return; }
-    if (now() >= C.dur - 0.01) { location.reload(); return; }
+    if (now() >= C.dur - 0.01) { restart(); return; }
     const lane = x < W / 2 ? 'air' : 'ground';
     pt.set(e.pointerId, lane); vbDown[lane] = performance.now(); press(lane);
   });
@@ -379,8 +447,8 @@
       text('左手按左半屏 ＝ 上（空中）　　右手按右半屏 ＝ 下（地面）', W / 2, 760, 44, '#fff', '#3a0636', 6);
       text('连打时狂点　　右上角暂停　　选人界面可开无敌模式', W / 2, 840, 36, '#cfc6ff', '#3a0636', 5);
     } else {
-      text('F / D / ↑ ＝ 上（空中）　　J / K / ↓ ＝ 下（地面）　　连打时随便狂按', W / 2, 760, 40, '#fff', '#3a0636', 6);
-      text('Esc / P 暂停　　G 无敌模式（不会失败）　　鼠标：点左半屏 / 右半屏　　判定偏了可在网址后加 &offset=毫秒', W / 2, 830, 32, '#cfc6ff', '#3a0636', 5);
+      text(`${keysText('air')} ＝ 上（空中）　　${keysText('ground')} ＝ 下（地面）　　连打时随便狂按`, W / 2, 760, 40, '#fff', '#3a0636', 6);
+      text('Esc / P 暂停　　R 重开　　G 无敌模式　　选人界面按 C 改键　　判定偏了可在网址后加 &offset=毫秒', W / 2, 830, 32, '#cfc6ff', '#3a0636', 5);
     }
   }
   function loadBar() {   // 选人画面底部：后台还在下载时显示进度
@@ -391,6 +459,12 @@
       text(`加载中 ${Math.round(p * 100)}%　马上开始`, W / 2, 540, 64, '#fff', '#ff3fa8', 9); }
     else text(`资源下载中 ${Math.round(p * 100)}%`, 1700, 960, 30, '#ffe14d', '#1a0b3d', 5);
     g.restore();
+  }
+  function keysBtn() {
+    const [x, y, w, h] = KB_BTN;
+    g.save(); g.fillStyle = 'rgba(10,5,40,.55)'; g.beginPath(); g.roundRect(x, y, w, h, 35); g.fill();
+    g.lineWidth = 4; g.strokeStyle = '#7f6fd8'; g.stroke(); g.restore();
+    text('按键设置（C）', x + w / 2, y + h / 2 + 12, 32, '#fff', '#1a0b3d', 4);
   }
   function godBtn() {
     const [x, y, w, h] = GOD_BTN;
@@ -468,7 +542,8 @@
     const pr = portrait(); rotateHint(pr);
     if (pr) { if (phase === 'game') pauseGame(); requestAnimationFrame(loop); return; }
     if (phase === 'title') titleScreen(ts / 1000);
-    else if (phase === 'select') { const c = selClock(); window.__sel.clock = c; window.drawFrame(1.0); g.setTransform(1, 0, 0, 1, 0, 0); selectHint(c); godBtn(); loadBar(); }
+    else if (phase === 'select') { const c = selClock(); window.__sel.clock = c; window.drawFrame(1.0); g.setTransform(1, 0, 0, 1, 0, 0); selectHint(c); godBtn(); if (!TOUCH) keysBtn(); loadBar(); }
+    else if (phase === 'keys') { window.drawFrame(1.0); g.setTransform(1, 0, 0, 1, 0, 0); keysScreen(); }
     else if (phase === 'wait') { titleScreen(ts / 1000); loadBar(); }
     else if (phase === 'game') {
       const t = Math.min(now(), C.dur);
@@ -480,7 +555,7 @@
         if (!AUTOPLAY && !GOD) { const st = stateAt(t); if (st.hp.chen <= 0 || st.hp.tang <= 0) fail(t, st); }
         if (GOD) text('无敌模式', 120, 178, 28, '#ffe14d', '#1a0b3d', 5);
       }
-      if (t >= C.dur - 0.01) text('按 R 再来一局', W / 2, 60, 44, '#fff', '#7a0040', 6);
+      if (t >= C.dur - 0.01) text(TOUCH ? '点屏幕再来一局' : '按 R 再来一局', W / 2, 60, 44, '#fff', '#7a0040', 6);
     } else if (phase === 'paused' || phase === 'countdown') {
       window.drawFrame(frozenT); g.setTransform(1, 0, 0, 1, 0, 0);
       phase === 'paused' ? pauseMenu() : countdown();
