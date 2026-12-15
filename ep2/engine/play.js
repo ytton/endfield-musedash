@@ -102,9 +102,9 @@
   });
   // 选曲：3 首 × 简单 / 普通。选定后换谱面（全局 C），再下这首歌的音乐和台词
   const SONGS = [
-    { id: 'gummy', title: 'Gummy Drive', bpm: 170, len: '2:27', tag: '剧情原版', lv: [3, 6, 10], file: 'cands/future-bass-gummy-drive-355395.mp3', gain: 0.822, pv: 37.51, bar: 1.4118 },
-    { id: 'dnb_speed', title: 'Drum and Bass Speed', bpm: 150, len: '2:34', tag: '新曲', lv: [3, 6, 9], file: 'cands/drum-n-bass-drum-and-bass-speed-151761.mp3', gain: 0.61, pv: 39.657, bar: 1.6 },
-    { id: 'jp_boss', title: 'Japanese Boss Battle', bpm: 134, len: '2:54', tag: '新曲', lv: [2, 5, 9], file: 'cands/video-games-japanese-gaming-boss-battle-music-624650.mp3', gain: 0.785, pv: 43.62, bar: 1.791 },
+    { id: 'gummy', title: 'Gummy Drive', bpm: 170, len: '2:27', tag: '剧情原版', lv: [3, 6, 10], bg: 'wuling_street', who: ['chen'], file: 'cands/future-bass-gummy-drive-355395.mp3', gain: 0.822, pv: 37.51, bar: 1.4118 },
+    { id: 'dnb_speed', title: 'Drum and Bass Speed', bpm: 150, len: '2:34', tag: '新曲', lv: [3, 6, 9], bg: 'wuling_city', who: ['tang'], file: 'cands/drum-n-bass-drum-and-bass-speed-151761.mp3', gain: 0.61, pv: 39.657, bar: 1.6 },
+    { id: 'jp_boss', title: 'Japanese Boss Battle', bpm: 134, len: '2:54', tag: '新曲', lv: [2, 5, 9], bg: 'qingbo_night', who: ['chen', 'tang'], file: 'cands/video-games-japanese-gaming-boss-battle-music-624650.mp3', gain: 0.785, pv: 43.62, bar: 1.791 },
   ];
   const DIFFS = [{ id: 'easy', name: '简单', col: '#3dd68c', desc: '只在拍点上出怪，没有双押' },
                  { id: 'normal', name: '普通', col: '#ff8a3d', desc: '有八分音符和双押，密度约困难的 2/3' },
@@ -117,7 +117,7 @@
   const songBuf = async file => { if (songCache.file === file) return songCache.buf;
     const buf = await getBuf(BASE + 'audio/' + file); songCache = { file, buf }; return buf; };
   // 选曲画面：放当前选中那首的副歌（FEVER 段，循环 8 小节），切歌时淡出淡入；带到选人画面继续放
-  let pvIdx = -1, pvTimer = null;
+  let pvIdx = -1, pvTimer = null, pvBeat = null;
   function stopPreview(fade = 0.3) {
     if (!preview) return; const p = preview; preview = null;
     p.g.gain.cancelScheduledValues(AC.currentTime); p.g.gain.setTargetAtTime(0, AC.currentTime, fade / 3);
@@ -135,7 +135,7 @@
       src.loopStart = S.pv; src.loopEnd = Math.min(buf.duration, S.pv + 8 * S.bar);
       const pg = AC.createGain(); pg.gain.setValueAtTime(0, AC.currentTime);
       pg.gain.linearRampToValueAtTime(0.6 * S.gain / ((C && C.gain) || 1), AC.currentTime + 0.8);   // MUS 总线带着上一张谱面的响度校正，这里换算回来
-      src.connect(pg); pg.connect(MUS); src.start(AC.currentTime, S.pv); src.g = pg; preview = src;
+      src.connect(pg); pg.connect(MUS); src.start(AC.currentTime, S.pv); src.g = pg; preview = src; pvBeat = { t0: AC.currentTime, bpm: S.bpm, i };
     }, 250);
   }
   async function prepareSong() {
@@ -461,22 +461,21 @@
       return;
     }
     if (c === 'KeyV' && (phase === 'songs' || phase === 'paused')) { openSettings(phase); return; }
-    if (c === 'KeyQ' && (phase === 'paused' || phase === 'failed')) { toSongs(); return; }
-    if (c === 'Escape' && phase === 'failed') { toSongs(); return; }
-    if ((c === 'Escape' || c === 'KeyQ') && phase === 'game' && now() >= C.dur - 0.01) { toSongs(); return; }
+    if (c === 'KeyQ' && phase === 'paused') { toSongs(); return; }
+    if ((c === 'Escape' || c === 'KeyQ') && phase === 'failed') { if (performance.now() - failT > FAIL_LOCK) toSongs(); return; }
+    if ((c === 'Escape' || c === 'KeyQ' || OK(c)) && phase === 'game' && now() >= C.dur - 0.01) { toSongs(); return; }
     if (c === 'KeyG' && (phase === 'title' || phase === 'select' || phase === 'paused')) { toggleGod(); return; }
     if (c === 'KeyC' && phase === 'select') { openKeys(); return; }
-    if (c === 'KeyR' && canRestart()) { e.preventDefault(); restart(); return; }
+    if (c === 'KeyR' && canRestart()) { e.preventDefault(); if (phase !== 'failed' || performance.now() - failT > FAIL_LOCK) restart(); return; }
     if (phase === 'title') { if (KEYS[c] || OK(c)) { e.preventDefault(); begin(); } return; }
     if (phase === 'songs') {
       e.preventDefault();
-      if (c === 'ArrowUp' || c === 'KeyW') songIdx = (songIdx + SONGS.length - 1) % SONGS.length;
-      else if (c === 'ArrowDown' || c === 'KeyS') songIdx = (songIdx + 1) % SONGS.length;
-      else if (c === 'ArrowLeft' || c === 'KeyA') diffIdx = (diffIdx + 2) % 3;
-      else if (c === 'ArrowRight' || c === 'KeyD') diffIdx = (diffIdx + 1) % 3;
-      else if (OK(c) || KEYS[c]) { confirmSong(); return; }
-      else return;
-      play(SFX.whoosh, AC.currentTime, SWING); return;
+      if (c === 'ArrowLeft' || c === 'KeyA') moveSong(-1);
+      else if (c === 'ArrowRight' || c === 'KeyD') moveSong(1);
+      else if (c === 'ArrowUp' || c === 'KeyW') setDiff(Math.min(2, diffIdx + 1));
+      else if (c === 'ArrowDown' || c === 'KeyS') setDiff(Math.max(0, diffIdx - 1));
+      else if (OK(c)) confirmSong();
+      return;
     }
     if (phase === 'select') {
       if (c === 'ArrowLeft' || c === 'KeyA') switchChar(-1);
@@ -486,7 +485,7 @@
       e.preventDefault(); return;
     }
     if (phase === 'paused') { if (c === 'Escape' || c === 'KeyP' || OK(c)) resumeGame(); e.preventDefault(); return; }
-    if (phase === 'failed') { if (OK(c) && performance.now() - failT > 1200) restart(); return; }
+    if (phase === 'failed') { if (OK(c) && performance.now() - failT > FAIL_LOCK) restart(); return; }
     if (phase !== 'game') return;
     if (c === 'Escape' || c === 'KeyP') { pauseGame(); e.preventDefault(); return; }
     const lane = KEYS[c]; if (!lane) return;
@@ -498,6 +497,8 @@
 
   // 画面坐标（1920×1080）
   const PB = { x: W - 80, y: 70, r: 44 };                       // 暂停按钮
+  const FAIL_RETRY = [440, 860, 500, 100], FAIL_SONGS = [980, 860, 500, 100], FAIL_LOCK = 1500;   // 失败后 1.5 秒内不认输入（还在狂按的手别把画面点掉）
+  const END_RETRY = [0, 1020, 340, 60], END_SONGS = [W - 340, 1020, 340, 60];             // 结算页底部「重新开始 / 继续」
   const BTN_RESUME = [660, 500, 600, 100], BTN_RETRY = [660, 620, 600, 100], BTN_SONGS = [660, 740, 600, 100], BTN_VOL = [660, 860, 600, 100];
   const inR = (x, y, [bx, by, bw, bh]) => x >= bx && x <= bx + bw && y >= by && y <= by + bh;
   const pt = new Map();
@@ -506,10 +507,10 @@
     const r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
     if (phase === 'title') { begin(); return; }
     if (phase === 'songs') {
-      for (let i = 0; i < SONGS.length; i++) if (inR(x, y, SONG_CARD(i))) { if (songIdx === i && !TOUCH) return confirmSong(); songIdx = i; return; }
-      for (let i = 0; i < 3; i++) if (inR(x, y, DIFF_BTN(i))) { diffIdx = i; return; }
       if (inR(x, y, SET_BTN)) { openSettings('songs'); return; }
-      if (inR(x, y, SONG_GO)) confirmSong();
+      if (inR(x, y, SONG_GO)) { confirmSong(); return; }
+      for (let i = 0; i < 3; i++) { const [dx, dy] = DIFF_C(i); if (Math.hypot(x - dx, y - dy) < 90) { setDiff(i); return; } }
+      if (y > 150 && y < 680) { if (x < COV.x - COV.s / 2 - 20) moveSong(-1); else if (x > COV.x + COV.s / 2 + 20) moveSong(1); else confirmSong(); }
       return;
     }
     if (phase === 'settings') {
@@ -534,10 +535,10 @@
     }
     if (phase === 'paused') { if (inR(x, y, BTN_RESUME)) resumeGame(); else if (inR(x, y, BTN_RETRY)) restart();
       else if (inR(x, y, BTN_SONGS)) toSongs(); else if (inR(x, y, BTN_VOL)) openSettings('paused'); return; }
-    if (phase === 'failed') { if (performance.now() - failT > 1200) (y > 760 ? toSongs() : restart()); return; }
+    if (phase === 'failed') { if (performance.now() - failT > FAIL_LOCK) { if (inR(x, y, FAIL_RETRY)) restart(); else if (inR(x, y, FAIL_SONGS)) toSongs(); } return; }
     if (phase !== 'game') return;
     if (Math.hypot(x - PB.x, y - PB.y) < PB.r + 20) { pauseGame(); return; }
-    if (now() >= C.dur - 0.01) { x < W / 2 ? restart() : toSongs(); return; }
+    if (now() >= C.dur - 0.01) { if (inR(x, y, END_RETRY)) restart(); else if (inR(x, y, END_SONGS)) toSongs(); return; }
     const lane = x < W / 2 ? 'air' : 'ground';
     pt.set(e.pointerId, lane); vbDown[lane] = performance.now(); press(lane);
   });
@@ -596,57 +597,119 @@
     else text(`资源下载中 ${Math.round(p * 100)}%`, 1700, 960, 30, '#ffe14d', '#1a0b3d', 5);
     g.restore();
   }
-  const SONG_CARD = i => [180, 250 + i * 190, 980, 160], DIFF_BTN = i => [1240 + i * 190, 330, 175, 110], SONG_GO = [1260, 780, 530, 130];
-  function songsScreen(tt) {
-    window.drawFrame(0.4); g.setTransform(1, 0, 0, 1, 0, 0); dim(0.78);
-    text('选择曲目', 180, 170, 80, '#fff', '#ff3fa8', 10, 'left');
-    SONGS.forEach((S, i) => {
-      const [x, y, w, h] = SONG_CARD(i), on = i === songIdx;
-      g.save(); g.fillStyle = on ? 'rgba(255,63,168,.9)' : 'rgba(40,20,90,.8)'; g.beginPath(); g.roundRect(x + (on ? 30 : 0), y, w, h, 24); g.fill();
-      if (on) { g.lineWidth = 6; g.strokeStyle = '#fff'; g.stroke(); } g.restore();
-      text(S.title, x + (on ? 80 : 50), y + 75, 58, '#fff', '#1a0b3d', 8, 'left');
-      text(`${S.bpm} BPM　${S.len}　${S.tag}`, x + (on ? 80 : 50), y + 128, 32, on ? '#ffe14d' : '#cfc6ff', '#1a0b3d', 5, 'left');
-    });
-    text('难度', 1520, 290, 48, '#fff', '#1a0b3d', 6);
-    DIFFS.forEach((D, i) => {
-      const [x, y, w, h] = DIFF_BTN(i), on = i === diffIdx;
-      g.save(); g.fillStyle = on ? D.col : 'rgba(40,20,90,.8)'; g.beginPath(); g.roundRect(x, y, w, h, 20); g.fill();
-      if (on) { g.lineWidth = 5; g.strokeStyle = '#fff'; g.stroke(); } g.restore();
-      text(D.name, x + w / 2, y + 72, 52, '#fff', '#1a0b3d', 7);
-    });
-    text(`LEVEL ${SONGS[songIdx].lv[diffIdx]}`, 1525, 540, 60, '#ffe14d', '#1a0b3d', 8);
-    text(DIFFS[diffIdx].desc, 1525, 620, 30, '#cfc6ff', '#1a0b3d', 5);
-    text('三首都是同一段剧情：陈千语 vs 聂菲斯 → 化龙 → 汤汤接力', 1525, 680, 28, '#cfc6ff', '#1a0b3d', 4);
-    const p = 1 + 0.04 * Math.sin(tt * 5);
-    g.save(); g.translate(SONG_GO[0] + SONG_GO[2] / 2, SONG_GO[1] + SONG_GO[3] / 2); g.scale(p, p);
-    poly([[-265, -65], [265, -65], [235, 65], [-265, 65]], '#ffe14d'); text('开始', 0, 22, 72, '#7a1fff', '#fff', 8); g.restore();
-    { const [x, y, w, h] = SET_BTN; g.save(); g.fillStyle = 'rgba(10,5,40,.7)'; g.beginPath(); g.roundRect(x, y, w, h, 45); g.fill();
-      g.lineWidth = 4; g.strokeStyle = '#7f6fd8'; g.stroke(); g.restore(); text(TOUCH ? '音量设置' : '音量设置（V）', x + w / 2, y + 60, 38, '#fff', '#1a0b3d', 5); }
-    text(TOUCH ? '点曲目选歌，点难度切换' : '↑ / ↓ 选歌　　← / → 切换难度　　Enter 确定', W / 2, 1040, 34, '#fff', '#1a0b3d', 5);
+  // ---------- 选曲画面（照喵斯：中间大封面 + 背后转唱片，左右是相邻曲目；下方三档难度徽章；底部紫条 + 开始） ----------
+  const COV = { x: 960, y: 390, s: 450 }, SIDE = 560;
+  const SONG_GO = [1500, 990, 420, 90], SET_BTN = [24, 1000, 300, 70];
+  const DIFF_C = i => [960 + (i - 1) * 230, 858];
+  let carO = 0, bgPrev = null, bgSw = 0, songsT0 = 0;
+  const wrapD = d => ((d % 3) + 4.5) % 3 - 1.5;   // 3 首循环，偏移折到 [-1.5, 1.5)
+  function moveSong(dir) {
+    songIdx = (songIdx + dir + SONGS.length) % SONGS.length; carO += dir;
+    bgPrev = SONGS[(songIdx - dir + SONGS.length) % SONGS.length].bg; bgSw = performance.now();
+    play(SFX.whoosh, AC.currentTime, SWING);
   }
-  const VOL_ROWS = [['bgm', '背景音乐 BGM'], ['sfx', '打击音效'], ['vox', '角色台词']];
-  const VOL_BAR = i => [700, 330 + i * 170, 760, 70], VOL_DONE = [760, 870, 400, 110], SET_BTN = [180, 880, 380, 90];
-  let volRow = 0, volBack = 'songs';
-  function openSettings(from) { volBack = from; volRow = 0; phase = 'settings'; }
-  function setVol(k, v) {
-    VOL[k] = Math.round(clamp(v, 0, 1.5) * 20) / 20; applyVol();
-    if (k !== 'bgm') play(k === 'sfx' ? SFX.hit_chen_ground : TEASE.tang_wa, AC.currentTime, k === 'sfx' ? SFXB : VOX);
+  function setDiff(i) { if (i === diffIdx) return; diffIdx = i; play(SFX.pick, AC.currentTime, SFXB); }
+  function coverImg(img, x, y, w, h, fx = 0.5, fy = 0.5) {   // 按比例裁满（object-fit: cover）
+    if (!img) return; const r = Math.max(w / img.width, h / img.height), sw = w / r, sh = h / r;
+    g.drawImage(img, (img.width - sw) * fx, (img.height - sh) * fy, sw, sh, x, y, w, h);
   }
-  function settingsScreen() {
-    dim(0.85);
-    text('音量设置', W / 2, 200, 90, '#fff', '#ff3fa8', 10);
-    VOL_ROWS.forEach(([k, name], i) => {
-      const [x, y, w, h] = VOL_BAR(i), on = i === volRow;
-      text(name, x - 60, y + 50, 46, on ? '#ffe14d' : '#fff', '#1a0b3d', 6, 'right');
-      g.save(); g.fillStyle = 'rgba(40,20,90,.9)'; g.beginPath(); g.roundRect(x, y + 20, w, 30, 15); g.fill();
-      g.fillStyle = on ? '#ff3fa8' : '#8a5cff'; g.beginPath(); g.roundRect(x, y + 20, w * VOL[k] / 1.5, 30, 15); g.fill();
-      g.fillStyle = '#fff'; g.fillRect(x + w / 1.5 - 2, y + 10, 4, 50);   // 100% 刻度
-      if (on) { g.lineWidth = 4; g.strokeStyle = '#fff'; g.beginPath(); g.roundRect(x - 8, y + 12, w + 16, 46, 20); g.stroke(); }
+  function beatPulse() {
+    if (!pvBeat || pvBeat.i !== songIdx) return 0;
+    const b = (AC.currentTime - pvBeat.t0) * pvBeat.bpm / 60; return Math.max(0, 1 - (b % 1) / 0.3);
+  }
+  function drawCover(S, cx, cy, sc, on, tt) {
+    const s2 = COV.s * sc, h = s2 / 2;
+    g.save(); g.translate(cx, cy); g.rotate(on ? -0.05 : -0.03);
+    if (on) {   // 唱片：从封面右侧探出来，按 BPM 转
+      const ang = pvBeat && pvBeat.i === songIdx ? (AC.currentTime - pvBeat.t0) * S.bpm / 60 * 0.9 : tt * 0.6;
+      g.save(); g.translate(h * 0.62, 0); g.rotate(ang);
+      g.fillStyle = '#111'; g.beginPath(); g.arc(0, 0, h * 0.95, 0, 7); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 2;
+      for (let r = h * 0.4; r < h * 0.92; r += 10) { g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); }
+      g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 6; g.beginPath(); g.arc(0, 0, h * 0.7, -0.6, 0.2); g.stroke();
+      g.fillStyle = '#ff3fa8'; g.beginPath(); g.arc(0, 0, h * 0.3, 0, 7); g.fill();
+      g.fillStyle = '#ffe14d'; g.beginPath(); g.arc(0, 0, h * 0.3, 0, 1.2); g.lineTo(0, 0); g.fill();
+      g.fillStyle = '#111'; g.beginPath(); g.arc(0, 0, h * 0.05, 0, 7); g.fill();
       g.restore();
-      text(Math.round(VOL[k] * 100) + '%', x + w + 120, y + 52, 46, '#fff', '#1a0b3d', 6);
+    }
+    // 卡片：投影 + 白边 + 场景 + 角色
+    g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(-h + 14, -h + 18, s2, s2);
+    g.fillStyle = '#fff'; g.fillRect(-h - 10, -h - 10, s2 + 20, s2 + 20);
+    g.save(); g.beginPath(); g.rect(-h, -h, s2, s2); g.clip();
+    coverImg(IMG[S.bg], -h, -h, s2, s2, 0.5, 0.35);
+    const gr = g.createLinearGradient(0, -h, 0, h); gr.addColorStop(0.45, 'rgba(30,8,60,0)'); gr.addColorStop(1, 'rgba(30,8,60,.85)');
+    g.fillStyle = gr; g.fillRect(-h, -h, s2, s2);
+    S.who.forEach((w, k) => { const im = IMG['still_' + w]; if (!im) return;
+      const ch = s2 * (S.who.length > 1 ? 0.95 : 1.08), cw = im.width * ch / im.height;
+      const px = S.who.length > 1 ? (k ? h * 0.42 : -h * 0.42) : h * 0.12;
+      g.drawImage(im, px - cw / 2, h - ch + s2 * 0.1, cw, ch); });
+    text(S.title, -h + 22, h - 26, Math.min(46 * sc, s2 * 1.6 / S.title.length), '#fff', '#3a0636', 7 * sc, 'left');
+    g.restore();
+    // 角标：剧情原版 / 新曲
+    g.save(); g.translate(h - 6, -h + 6); g.rotate(0.12);
+    poly([[-150 * sc, -26 * sc], [30 * sc, -26 * sc], [20 * sc, 26 * sc], [-160 * sc, 26 * sc]], S.tag === '剧情原版' ? '#ff3fa8' : '#2bdcff');
+    text(S.tag, -65 * sc, 11 * sc, 30 * sc, '#fff', '#3a0636', 4 * sc); g.restore();
+    if (!on) { g.fillStyle = 'rgba(18,8,45,.45)'; g.fillRect(-h - 10, -h - 10, s2 + 20, s2 + 20); }
+    g.restore();
+  }
+  function songsScreen(tt) {
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    const S = SONGS[songIdx], bp = beatPulse();
+    // 背景：所选曲目的场景，缓慢平移；切歌时交叉淡化
+    const pan = (k, a) => { g.save(); g.globalAlpha = a; coverImg(IMG[k], -60 + Math.sin(tt * 0.15) * 50, -40, W + 120, H + 80, 0.5, 0.4); g.restore(); };
+    g.fillStyle = '#120a35'; g.fillRect(0, 0, W, H);
+    const sw = clamp((performance.now() - bgSw) / 450, 0, 1);
+    if (bgPrev && sw < 1) pan(bgPrev, 1);
+    pan(S.bg, bgPrev ? sw : 1);
+    const vg = g.createLinearGradient(0, 0, 0, H); vg.addColorStop(0, 'rgba(20,6,50,.55)'); vg.addColorStop(0.55, 'rgba(30,8,70,.5)'); vg.addColorStop(1, 'rgba(18,6,45,.92)');
+    g.fillStyle = vg; g.fillRect(0, 0, W, H);
+    g.save(); g.globalCompositeOperation = 'lighter';   // 踩拍子的粉色光晕
+    const rg = g.createRadialGradient(COV.x, COV.y, 100, COV.x, COV.y, 900); rg.addColorStop(0, `rgba(255,60,170,${0.10 + 0.16 * bp})`); rg.addColorStop(1, 'rgba(255,60,170,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, W, H);
+    for (let k = 0; k < 6; k++) { g.globalAlpha = 0.05; g.fillStyle = '#c9a8ff'; const x0 = -400 + k * 420 + (tt * 40) % 420;
+      g.beginPath(); g.moveTo(x0, 0); g.lineTo(x0 + 160, 0); g.lineTo(x0 - 440, H); g.lineTo(x0 - 600, H); g.fill(); }
+    g.restore();
+    // 封面走马灯
+    carO *= Math.pow(0.0008, 1 / 60 * Math.min(3, 1)); if (Math.abs(carO) < 0.002) carO = 0;
+    const order = SONGS.map((_, i) => ({ i, d: wrapD(i - songIdx + carO) })).sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
+    for (const { i, d } of order) {
+      if (Math.abs(d) > 1.45) continue;
+      const on = i === songIdx && Math.abs(d) < 0.5, sc = 1 - 0.38 * Math.min(1, Math.abs(d));
+      g.save(); g.globalAlpha = 1 - 0.35 * Math.min(1, Math.abs(d));
+      drawCover(SONGS[i], COV.x + d * SIDE, COV.y + Math.abs(d) * 40 - (on ? bp * 6 : 0), sc * (on ? 1 + 0.015 * bp : 1), on, tt);
+      g.restore();
+    }
+    const ab = 0.6 + 0.4 * Math.sin(tt * 6);
+    g.save(); g.globalAlpha = ab; text('◀', COV.x - SIDE - 210, COV.y + 25, 80, '#7fd8ff', '#1a0b3d', 7); text('▶', COV.x + SIDE + 210, COV.y + 25, 80, '#7fd8ff', '#1a0b3d', 7); g.restore();
+    // 顶部：斜切标题 + 曲目序号
+    poly([[0, 0], [700, 0], [650, 120], [0, 120]], '#ff3fa8'); poly([[0, 0], [680, 0], [635, 104], [0, 104]], '#ff6fc0');
+    text('选择曲目', 50, 80, 72, '#fff', '#7a0040', 10, 'left'); text('SONG SELECT', 420, 80, 34, '#ffe0f2', '#7a0040', 5, 'left');
+    poly([[1380, 0], [W, 0], [W, 120], [1450, 120]], '#1d6f8a'); poly([[1400, 0], [W, 0], [W, 100], [1460, 100]], '#2bb3c9');
+    text(`${songIdx + 1} / ${SONGS.length}`, 1560, 72, 52, '#fff', '#0b3b49', 7, 'left');
+    text(GOD ? '无敌模式 开' : '', 1890, 160, 30, '#ffe14d', '#1a0b3d', 5, 'right');
+    // 曲名 + 信息
+    text(S.title, W / 2, 700, 62, '#fff', '#3a0636', 10);
+    text(`${S.bpm} BPM　·　${S.len}　·　陈千语 vs 聂菲斯 → 化龙 → 汤汤接力`, W / 2, 748, 30, '#e6d6ff', '#3a0636', 5);
+    // 难度徽章
+    DIFFS.forEach((D, i) => {
+      const [x, y] = DIFF_C(i), on = i === diffIdx, r = on ? 62 + 4 * bp : 50;
+      g.save(); g.translate(x, y); if (on) g.rotate(Math.sin(tt * 3) * 0.04);
+      g.globalAlpha = on ? 1 : 0.7;
+      if (on) { g.fillStyle = 'rgba(255,255,255,.95)'; star(0, 0, r * 1.45, '#fff'); }
+      star(0, 0, r * 1.3, on ? D.col : 'rgba(40,20,90,.95)');
+      g.lineWidth = 5; g.strokeStyle = D.col; g.beginPath(); g.arc(0, 0, r * 0.72, 0, 7); g.stroke();
+      text(String(S.lv[i]), 0, 18, on ? 64 : 48, '#fff', on ? '#3a0636' : '#1a0b3d', 8);
+      text(D.name, 0, r * 1.3 + 22, on ? 34 : 28, on ? '#ffe14d' : '#cfc6ff', '#1a0b3d', 5);
+      g.restore();
     });
-    button(VOL_DONE, '完成', '#ff3fa8');
-    text(TOUCH ? '点音量条调节' : '↑ / ↓ 选择　　← / → 调节　　Enter / Esc 返回', W / 2, 1040, 34, '#cfc6ff', '#1a0b3d', 5);
+    // 底部紫条：音量设置 / 操作说明 / 开始
+    g.fillStyle = '#7a1fff'; g.fillRect(0, 990, W, 90);
+    { const [x, y, w, h] = SET_BTN; g.save(); g.fillStyle = 'rgba(20,6,60,.6)'; g.beginPath(); g.roundRect(x, y, w, h, 35); g.fill(); g.restore();
+      text(TOUCH ? '音量设置' : '音量设置（V）', x + w / 2, y + 47, 32, '#fff', '#3a0a7a', 4); }
+    text(TOUCH ? '点两边封面换歌　点星星选难度' : '← / → 选歌　　↑ / ↓ 难度　　' + DIFFS[diffIdx].desc, 900, 1048, 28, '#e6d6ff', '#3a0a7a', 4);
+    const pulse = 1 + 0.05 * Math.sin(tt * 5);
+    g.save(); g.translate(1700, 1035); g.scale(pulse, pulse);
+    poly([[-200, -60], [200, -60], [180, 50], [-220, 50]], '#ffe14d'); text('开始', 0, 22, 70, '#7a1fff', '#fff', 8); g.restore();
   }
   function keysBtn() {
     const [x, y, w, h] = KB_BTN;
@@ -704,7 +767,8 @@
       g.save(); g.globalAlpha = ease((e - 1.0) / 0.4);
       text(`${nm} 倒下了……`, W / 2, 700, 56, '#fff', '#2a0a3a', 8);
       text(`得分 ${Math.round(failSt.score)}　　最大连击 ${failSt.maxCombo}　　进度 ${Math.round(frozenT / C.dur * 100)}%`, W / 2, 790, 40, '#ffd84d', '#2a0a3a', 6);
-      text(TOUCH ? '点屏幕上半部重新开始　　点下半部返回选曲' : 'Enter / R 重新开始　　Esc / Q 返回选曲', W / 2, 900, 44, '#ff8fd8', '#2a0a3a', 6);
+      g.restore(); g.save(); g.globalAlpha = ease((e - 1.5) / 0.3);
+      button(FAIL_RETRY, TOUCH ? '重新开始' : '重新开始（R）', '#ff3fa8'); button(FAIL_SONGS, TOUCH ? '返回选曲' : '返回选曲（Esc）', '#3a8ac8');
       g.restore();
     }
   }
@@ -751,7 +815,7 @@
         if (!AUTOPLAY && !GOD) { const st = stateAt(t); if (st.hp.chen <= 0 || st.hp.tang <= 0) fail(t, st); }
         if (GOD) text('无敌模式', 120, 178, 28, '#ffe14d', '#1a0b3d', 5);
       }
-      if (t >= C.dur - 0.01) text(TOUCH ? '点左半边再来一局　　点右半边返回选曲' : 'R 再来一局　　Esc / Q 返回选曲', W / 2, 60, 44, '#fff', '#7a0040', 6);
+      if (t >= C.dur - 0.01 && !TOUCH) text('R 重新开始　　Esc 继续（返回选曲）', W / 2, 1000, 32, '#fff', '#7a0040', 5);
     } else if (phase === 'paused' || phase === 'countdown') {
       window.drawFrame(frozenT); g.setTransform(1, 0, 0, 1, 0, 0);
       phase === 'paused' ? pauseMenu() : countdown();
