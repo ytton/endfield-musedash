@@ -10,6 +10,14 @@
   const OFFSET = (+Q.get('offset') || 0) / 1000;          // 手动校准：?offset=毫秒（正数 = 判定往后挪）
   const PERFECT = 0.05, GREAT = 0.10, WINDOW = 0.13;
 
+  // ---------- 先把画布铺满窗口（16:9，加载界面也要缩放），视频叠在同一位置 ----------
+  const stage = document.createElement('div'); stage.style.cssText = 'position:fixed;left:0;top:0';
+  cv.parentNode.insertBefore(stage, cv); stage.appendChild(cv);
+  cv.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%';
+  const fit = () => { const s = Math.min(innerWidth / W, innerHeight / H), w = W * s, h = H * s;
+    Object.assign(stage.style, { width: w + 'px', height: h + 'px', left: (innerWidth - w) / 2 + 'px', top: (innerHeight - h) / 2 + 'px' }); };
+  addEventListener('resize', fit); fit();
+
   // ---------- 加载界面 ----------
   let loadMsg = '加载中…';
   const drawLoading = () => { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#120a35'; g.fillRect(0, 0, W, H);
@@ -23,13 +31,6 @@
   prog();
   await window.ready;
 
-  // ---------- 画布铺满窗口（16:9），视频叠在同一位置 ----------
-  const stage = document.createElement('div'); stage.style.cssText = 'position:fixed;left:0;top:0';
-  cv.parentNode.insertBefore(stage, cv); stage.appendChild(cv);
-  cv.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%';
-  const fit = () => { const s = Math.min(innerWidth / W, innerHeight / H), w = W * s, h = H * s;
-    Object.assign(stage.style, { width: w + 'px', height: h + 'px', left: (innerWidth - w) / 2 + 'px', top: (innerHeight - h) / 2 + 'px' }); };
-  addEventListener('resize', fit); fit();
 
   // ---------- 谱面：清掉剧本里的判定结果，改由玩家决定 ----------
   const JUDGED = n => n.kind === 'tap' || n.kind === 'hold' || (n.kind === 'dodge' && n.parry);
