@@ -202,16 +202,17 @@ function stateAt(t) {
     const runner = n.who === 'both' ? 'tang' : n.who;
     if (n.kind === 'mash' || n.kind === 'hold') {
       const end = n.t2, p = clamp((t - n.t) / (end - n.t), 0, 1);
-      let hits = n.kind === 'mash' ? (PLAY ? Math.min(n.hits, n.presses | 0) : Math.floor(p * n.hits)) : Math.floor(p * 8);
+      let hits = n.kind === 'mash' ? (PLAY ? n.presses | 0 : Math.floor(p * n.hits)) : Math.floor(p * 8);
       if (n.result === 'miss' && !(PLAY && n.kind === 'mash')) hits = Math.floor(Math.min(p, PLAY ? clamp(((n.rt ?? end) - n.t) / (end - n.t), 0, 1) : 0.78) * (n.kind === 'mash' ? n.hits : 8));
       st.score += hits * 150; st.combo += hits; st.perfect += hits;
-      if (n.enemy === 'boss') nefarHits += hits * 1.0;
-      else if (n.t > C.scenes[6].t0) dragonHits += hits;
+      const bh = n.kind === 'mash' ? Math.min(hits, n.hits) : hits;
+      if (n.enemy === 'boss') nefarHits += bh * 1.0;
+      else if (n.t > C.scenes[6].t0) dragonHits += bh;
       st.lastHit[n.lane === 'both' ? 'ground' : n.lane] = Math.max(st.lastHit[n.lane] || 0, Math.min(t, end));
       if (t >= end) {
         if (n.result === 'miss') { st.combo = 0; st.miss++; st.hp[runner] -= HPLOSS[n.miss]; st.lastJudge = { t: end, j: 'MISS' }; st.lastMiss = { t: end, n }; }
         else { st.lastJudge = { t: end, j: 'PERFECT' }; }
-      } else if (hits > 0) st.lastJudge = { t: n.t + hits / (n.hits || 8) * (end - n.t), j: n.kind === 'mash' ? 'HIT!' : 'PERFECT' };
+      } else if (hits > 0) st.lastJudge = { t: PLAY && n.kind === 'mash' ? Math.min(t, n.lastPress ?? t) : n.t + hits / (n.hits || 8) * (end - n.t), j: n.kind === 'mash' ? 'HIT!' : 'PERFECT' };
     } else if (n.kind === 'spike') {
       st.score += 100;                                  // 跳过地刺
     } else if (n.kind === 'heart') {
@@ -489,7 +490,7 @@ function thrownList(sc) {
 const MASH_LIFT = 185;
 function mashInfo(n, t) {
   const dur = n.t2 - n.t, p = clamp((t - n.t) / dur, 0, 1);
-  if (PLAY) { const hits = Math.min(n.hits, n.presses | 0); return { p, hits, idx: hits, age: t - (n.lastPress ?? -9), step: dur / n.hits }; }
+  if (PLAY) { const hits = n.presses | 0; return { p, hits, idx: hits, age: t - (n.lastPress ?? -9), step: dur / n.hits }; }
   let hits = Math.floor(p * n.hits); if (n.result === 'miss') hits = Math.floor(Math.min(p, 0.78) * n.hits);
   const step = dur / n.hits, idx = Math.floor((t - n.t) / step);
   return { p, hits, idx, age: (t - n.t) - idx * step, step };
@@ -553,7 +554,7 @@ function drawMash(n, t, x) {
   if (a < 0.9) {
     const s2 = a < 0.12 ? 0.6 + 3.3 * a : 1, al = a > 0.7 ? (0.9 - a) / 0.2 : 1;
     g.save(); g.globalAlpha = al; g.translate(hx, midY - 120); g.rotate(-0.06); g.scale(s2, s2);
-    text(String(n.hits), 0, 0, 200, '#ff3d9a', '#fff', 16);
+    text(String(PLAY ? n.presses | 0 : n.hits), 0, 0, 200, '#ff3d9a', '#fff', 16);
     text('HITS', 0, 110, 80, '#ffe14d', '#3a0636', 10);
     g.restore();
   }
