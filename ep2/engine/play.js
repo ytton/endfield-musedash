@@ -32,8 +32,6 @@
   // ---------- 谱面：清掉剧本里的判定结果，改由玩家决定 ----------
   const JUDGED = n => n.kind === 'tap' || n.kind === 'hold' || (n.kind === 'dodge' && n.parry);
   const AUTO = n => n.kind === 'pick' || n.kind === 'heart' || n.kind === 'spike' || (n.kind === 'dodge' && !n.parry);
-  for (const n of C.notes) { delete n.result; delete n.miss; delete n.jt; n.presses = 0; }
-  C.voice = C.voice.filter(v => !v.miss);
   const whoOf = (n, lane) => n.who === 'both' ? (lane === 'air' ? 'tang' : 'chen') : n.who;
 
   // ---------- 音频 ----------
@@ -48,31 +46,50 @@
   const track = p => { total++; return p.then(x => { loaded++; return x; }); };
   const SFX_NAMES = ['hit_chen_air', 'hit_chen_ground', 'hit_tang_air', 'hit_tang_ground', 'miss', 'pick', 'heart', 'whoosh'];
   const TEASE_FILES = ['chen_ouch', 'tang_slow', 'tang_wa', 'chen_blown', 'tang_jam', 'chen_jam', 'chen_soaked', 'chen_sit', 'tang_again'];
-  const cfg = await (await fetch(BASE + 'video/cutscene/cuts.json')).json().catch(() => ({}));
+  const cfg0 = await (await fetch(BASE + 'video/cutscene/cuts.json')).json().catch(() => ({}));
   let music = null, SFX = {}, TEASE = {}, csAud = [null, null, null], ASSETS_OK = false;
-  // 后台：音频 + 开局要用的动画（base / select）。选人画面先显示立绘第一帧，动画到了再动
+  // 公共资源（和选哪首歌无关）：打击音效、吐槽台词、过场音频、开局动画（base / select），进标题就开始在后台下
   const imgL0 = window.__load.done, imgT0 = window.__load.total;
-  const assets = Promise.all([
-    track(getBuf(BASE + 'audio/' + C.song)),
+  const common = Promise.all([
     Promise.all(SFX_NAMES.map(k => track(getBuf(BASE + 'audio/sfx/' + k + '.wav')))),
     Promise.all(TEASE_FILES.map(k => track(getBuf(BASE + 'audio/voice_lines/' + k + '.wav')))),
     Promise.all(['cs1_pre', 'cs1', 'cs2'].map(k => track(getBuf(BASE + 'video/cutscene/' + k + '.wav')).catch(() => null))),
-    ...C.voice.map(v => track(getBuf(BASE + v.file).then(b => (v.buf = b)))),
     window.loadAnims(window.ANIMS_ALL.filter(k => window.ANIM_GROUP(k) === 'select')).then(() =>
       window.loadAnims(window.ANIMS_ALL.filter(k => window.ANIM_GROUP(k) === 'base'))),
-  ]).then(([m, sfxArr, teaseArr, cs]) => {
-    music = m; csAud = cs;
+  ]).then(([sfxArr, teaseArr, cs]) => {
+    csAud = cs;
     SFX = Object.fromEntries(SFX_NAMES.map((k, i) => [k, sfxArr[i]]));
     TEASE = Object.fromEntries(TEASE_FILES.map((k, i) => [k, teaseArr[i]]));
-    for (const s of SEGS) s.aud = csAud[s.audK];
-    ASSETS_OK = true;
   });
+  // 选曲：3 首 × 简单 / 普通。选定后换谱面（全局 C），再下这首歌的音乐和台词
+  const SONGS = [
+    { id: 'gummy', title: 'Gummy Drive', bpm: 170, len: '2:27', tag: '剧情原版' },
+    { id: 'dnb_speed', title: 'Drum and Bass Speed', bpm: 150, len: '2:34', tag: '新曲' },
+    { id: 'jp_boss', title: 'Japanese Boss Battle', bpm: 134, len: '2:54', tag: '新曲' },
+  ];
+  const DIFFS = [{ id: 'easy', name: '简单', level: 3 }, { id: 'normal', name: '普通', level: 7 }];
+  let songIdx = Math.max(0, SONGS.findIndex(x => x.id === (Q.get('song') || localStorage.getItem('ep2_song'))));
+  let diffIdx = Math.max(0, DIFFS.findIndex(x => x.id === (Q.get('diff') || localStorage.getItem('ep2_diff') || 'normal')));
+  let SEL_T1 = 0, SEL_V = {}, SEGS = [], assets = null, songMusic = null;
+  async function prepareSong() {
+    const S = SONGS[songIdx], D = DIFFS[diffIdx];
+    localStorage.setItem('ep2_song', S.id); localStorage.setItem('ep2_diff', D.id);
+    C = await (await fetch(`charts/${S.id}_${D.id}.json`)).json();
+    C.title = S.title; C.level = D.level; C.diffName = D.name;
+    for (const n of C.notes) { delete n.result; delete n.miss; delete n.jt; n.presses = 0; }
+    C.notes.forEach((n, i) => n.i = i);
+    C.voice = C.voice.filter(v => !v.miss);
+    SEL_T1 = C.scenes[0].t1; SEL_V = {};
+    for (const v of C.voice) if (v.t < SEL_T1) SEL_V[v.who] = v;
+    C.voice = C.voice.filter(v => v.t >= SEL_T1);
+    buildSegs(C.cuts || cfg0); buildWin();
+    songMusic = track(getBuf(BASE + 'audio/' + C.song)).then(m => (music = m));
+    assets = Promise.all([common, songMusic, ...C.voice.concat(Object.values(SEL_V)).map(v => track(getBuf(BASE + v.file).then(b => (v.buf = b))))])
+      .then(() => { for (const sg of SEGS) sg.aud = csAud[sg.audK]; ASSETS_OK = true; });
+  }
   // 后台加载进度 0..1（音频按个数、图片按张数）
   const assetProg = () => { const L = window.__load, it = L.total - imgT0, id = L.done - imgL0;
     return ASSETS_OK ? 1 : (loaded + Math.max(0, id)) / Math.max(1, total + Math.max(it, 1)); };
-  const SEL_T1 = C.scenes[0].t1, SEL_V = {};
-  for (const v of C.voice) if (v.t < SEL_T1) SEL_V[v.who] = v;
-  C.voice = C.voice.filter(v => v.t >= SEL_T1);
   const LIVE = new Set();
   const play = (buf, when, out, offset = 0, dur) => { if (!buf) return;
     const late = Math.max(0, AC.currentTime - when); if (offset + late >= buf.duration || (dur != null && late >= dur)) return;
@@ -80,15 +97,16 @@
     s.start(Math.max(AC.currentTime, when), offset + late, dur != null ? dur - late : undefined); return s; };
 
   // ---------- 过场视频 ----------
-  const cuts = C.scenes.filter(s => s.id === 'cutscene');
   const mkVideo = src => { const v = document.createElement('video'); v.src = BASE + 'video/cutscene/' + src; v.muted = true; v.playsInline = true; v.preload = 'none';
     v.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;pointer-events:none;background:#fff'; stage.appendChild(v); return v; };
-  const SEGS = [];
-  cuts.forEach((s, k) => {
+  function buildSegs(cfg) {
+    for (const sg of SEGS) sg.v.remove(); SEGS = [];
+    C.scenes.filter(s => s.id === 'cutscene').forEach((s, k) => {
     const c = cfg[String(k + 1)] || {}; let start = s.t0;
     if (c.pre) { SEGS.push({ v: mkVideo(c.pre), t0: c.pre_t0, t1: c.pre_t0 + c.pre_len, src: 0, fi: 0, fo: 0, audK: 0, ain: 0 }); start = c.pre_t0 + c.pre_len; }
     SEGS.push({ v: mkVideo(`cs${k + 1}.mp4`), t0: start, t1: s.t1, src: c.in || 0, fi: 0.3, fo: 0.3, audK: k === 0 ? 1 : 2, ain: c.in || 0 });
-  });
+    });
+  }
   const syncVideos = t => {
     for (const s of SEGS) {
       if (!s.req && t > s.t0 - 60) { s.req = true; s.v.preload = 'auto'; s.v.load(); }   // 提前一分钟开始下载，别和开局抢带宽
@@ -342,7 +360,10 @@
     const el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen;
     try { const p = rq && rq.call(el, { navigationUI: 'hide' }); p && p.then && p.then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); } catch (e) {}
   }
-  function begin() { goFullscreen(); if (FROM_Q) { AC.resume(); assets.then(() => start(FROM_Q)); phase = 'wait'; } else enterSelect(); }
+  function begin() { goFullscreen(); AC.resume();
+    if (FROM_Q || Q.get('song')) { prepareSong().then(() => FROM_Q ? (phase = 'wait', assets.then(() => start(FROM_Q))) : enterSelect()); phase = 'wait'; }
+    else phase = 'songs'; }
+  async function confirmSong() { phase = 'wait'; play(SFX.pick, AC.currentTime, SFXB); await prepareSong(); enterSelect(); }
   addEventListener('keydown', e => {
     if (e.repeat) return;
     const c = e.code;
@@ -356,6 +377,15 @@
     if (c === 'KeyC' && phase === 'select') { openKeys(); return; }
     if (c === 'KeyR' && canRestart()) { e.preventDefault(); restart(); return; }
     if (phase === 'title') { if (KEYS[c] || OK(c)) { e.preventDefault(); begin(); } return; }
+    if (phase === 'songs') {
+      e.preventDefault();
+      if (c === 'ArrowUp' || c === 'KeyW') songIdx = (songIdx + SONGS.length - 1) % SONGS.length;
+      else if (c === 'ArrowDown' || c === 'KeyS') songIdx = (songIdx + 1) % SONGS.length;
+      else if (c === 'ArrowLeft' || c === 'KeyA' || c === 'ArrowRight' || c === 'KeyD') diffIdx = 1 - diffIdx;
+      else if (OK(c) || KEYS[c]) { confirmSong(); return; }
+      else return;
+      play(SFX.whoosh, AC.currentTime, SWING); return;
+    }
     if (phase === 'select') {
       if (c === 'ArrowLeft' || c === 'KeyA') switchChar(-1);
       else if (c === 'ArrowRight' || c === 'KeyD') switchChar(1);
@@ -383,6 +413,12 @@
     e.preventDefault();
     const r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
     if (phase === 'title') { begin(); return; }
+    if (phase === 'songs') {
+      for (let i = 0; i < SONGS.length; i++) if (inR(x, y, SONG_CARD(i))) { if (songIdx === i && !TOUCH) return confirmSong(); songIdx = i; return; }
+      for (let i = 0; i < 2; i++) if (inR(x, y, DIFF_BTN(i))) { diffIdx = i; return; }
+      if (inR(x, y, SONG_GO)) confirmSong();
+      return;
+    }
     if (phase === 'keys') {
       if (inR(x, y, KB_RESET)) { BIND = JSON.parse(JSON.stringify(DEF_KEYS)); localStorage.removeItem('ep2_keys'); rebuildKeys(); waitKey = null; }
       else if (inR(x, y, KB_DONE)) phase = 'select';
@@ -460,6 +496,32 @@
     else text(`资源下载中 ${Math.round(p * 100)}%`, 1700, 960, 30, '#ffe14d', '#1a0b3d', 5);
     g.restore();
   }
+  const SONG_CARD = i => [180, 250 + i * 190, 980, 160], DIFF_BTN = i => [1260 + i * 280, 330, 250, 110], SONG_GO = [1260, 780, 530, 130];
+  function songsScreen(tt) {
+    window.drawFrame(0.4); g.setTransform(1, 0, 0, 1, 0, 0); dim(0.78);
+    text('选择曲目', 180, 170, 80, '#fff', '#ff3fa8', 10, 'left');
+    SONGS.forEach((S, i) => {
+      const [x, y, w, h] = SONG_CARD(i), on = i === songIdx;
+      g.save(); g.fillStyle = on ? 'rgba(255,63,168,.9)' : 'rgba(40,20,90,.8)'; g.beginPath(); g.roundRect(x + (on ? 30 : 0), y, w, h, 24); g.fill();
+      if (on) { g.lineWidth = 6; g.strokeStyle = '#fff'; g.stroke(); } g.restore();
+      text(S.title, x + (on ? 80 : 50), y + 75, 58, '#fff', '#1a0b3d', 8, 'left');
+      text(`${S.bpm} BPM　${S.len}　${S.tag}`, x + (on ? 80 : 50), y + 128, 32, on ? '#ffe14d' : '#cfc6ff', '#1a0b3d', 5, 'left');
+    });
+    text('难度', 1520, 290, 48, '#fff', '#1a0b3d', 6);
+    DIFFS.forEach((D, i) => {
+      const [x, y, w, h] = DIFF_BTN(i), on = i === diffIdx;
+      g.save(); g.fillStyle = on ? (i ? '#ff8a3d' : '#3dd68c') : 'rgba(40,20,90,.8)'; g.beginPath(); g.roundRect(x, y, w, h, 20); g.fill();
+      if (on) { g.lineWidth = 5; g.strokeStyle = '#fff'; g.stroke(); } g.restore();
+      text(D.name, x + w / 2, y + 72, 52, '#fff', '#1a0b3d', 7);
+    });
+    text(`LEVEL ${DIFFS[diffIdx].level}`, 1525, 540, 60, '#ffe14d', '#1a0b3d', 8);
+    text(diffIdx ? '有八分音符、双押、长按时另一轨' : '只在拍点上出怪，没有双押', 1525, 620, 32, '#cfc6ff', '#1a0b3d', 5);
+    text('三首都是同一段剧情：陈千语 vs 聂菲斯 → 化龙 → 汤汤接力', 1525, 680, 28, '#cfc6ff', '#1a0b3d', 4);
+    const p = 1 + 0.04 * Math.sin(tt * 5);
+    g.save(); g.translate(SONG_GO[0] + SONG_GO[2] / 2, SONG_GO[1] + SONG_GO[3] / 2); g.scale(p, p);
+    poly([[-265, -65], [265, -65], [235, 65], [-265, 65]], '#ffe14d'); text('开始', 0, 22, 72, '#7a1fff', '#fff', 8); g.restore();
+    text(TOUCH ? '点曲目选歌，点难度切换' : '↑ / ↓ 选歌　　← / → 切换难度　　Enter 确定', W / 2, 1040, 34, '#fff', '#1a0b3d', 5);
+  }
   function keysBtn() {
     const [x, y, w, h] = KB_BTN;
     g.save(); g.fillStyle = 'rgba(10,5,40,.55)'; g.beginPath(); g.roundRect(x, y, w, h, 35); g.fill();
@@ -522,11 +584,14 @@
 
   // ---------- 内存：动画分组按进度加载、用完释放（全部常驻要 2.7 GB，手机会被杀掉） ----------
   const scn = id => C.scenes.find(s => s.id === id);
-  const cs = C.scenes.filter(s => s.id === 'cutscene');
+  let WIN = {};
   const KEYS_OF = g => (window.ANIMS_ALL || []).filter(k => window.ANIM_GROUP(k) === g);
   // [开始加载, 释放] 的游戏时间
-  const WIN = { select: [-1e9, SEL_T1 + 0.5], boss1: [SEL_T1 + 0.6, cs[0].t1 + 0.5], boss2: [cs[0].t0 - 20, cs[1].t0 + 0.3],
-                base: [-1e9, cs[1].t0 + 0.3], victory: [cs[1].t0 + 0.3, 1e9] };
+  function buildWin() {
+    const cs = C.scenes.filter(s => s.id === 'cutscene');
+    WIN = { select: [-1e9, SEL_T1 + 0.5], boss1: [SEL_T1 + 0.6, cs[0].t1 + 0.5], boss2: [cs[0].t0 - 20, cs[1].t0 + 0.3],
+            base: [-1e9, cs[1].t0 + 0.3], victory: [cs[1].t0 + 0.3, 1e9] };
+  }
   const gs = {};
   function memSched(t) {
     for (const [grp, [a, b]] of Object.entries(WIN)) {
@@ -542,6 +607,7 @@
     const pr = portrait(); rotateHint(pr);
     if (pr) { if (phase === 'game') pauseGame(); requestAnimationFrame(loop); return; }
     if (phase === 'title') titleScreen(ts / 1000);
+    else if (phase === 'songs') songsScreen(ts / 1000);
     else if (phase === 'select') { const c = selClock(); window.__sel.clock = c; window.drawFrame(1.0); g.setTransform(1, 0, 0, 1, 0, 0); selectHint(c); godBtn(); if (!TOUCH) keysBtn(); loadBar(); }
     else if (phase === 'keys') { window.drawFrame(1.0); g.setTransform(1, 0, 0, 1, 0, 0); keysScreen(); }
     else if (phase === 'wait') { titleScreen(ts / 1000); loadBar(); }

@@ -949,7 +949,7 @@ function drawSelect(t) {
   g.save(); g.globalAlpha = ab; text('◀', 70, 560, 70, '#7fd8ff', '#1a0b3d', 6); text('▶', 1100, 560, 70, '#7fd8ff', '#1a0b3d', 6); g.restore();
   // 顶部 LEVEL 徽章 + 标题
   poly([[1380, 0], [W, 0], [W, 120], [1450, 120]], '#1d6f8a'); poly([[1400, 0], [W, 0], [W, 100], [1460, 100]], '#2bb3c9');
-  text('LEVEL', 1560, 72, 48, '#fff', '#0b3b49', 7, 'left'); text('10', 1830, 72, 60, '#ffe14d', '#0b3b49', 8, 'right');
+  text('LEVEL', 1560, 72, 48, '#fff', '#0b3b49', 7, 'left'); text(String(C.level ?? 10), 1830, 72, 60, '#ffe14d', '#0b3b49', 8, 'right');
   text('选择角色', 60, 90, 64, '#fff', '#1a0b3d', 9, 'left');
   // 台词框（照官方：半透明深色圆角框，逐字出现）
   const v = S ? (S.line && t >= S.line.t && t < S.line.t + S.line.dur + 0.4 ? S.line : null)
@@ -961,7 +961,7 @@ function drawSelect(t) {
   }
   // 底部紫条 + ENTER
   g.fillStyle = '#7a1fff'; g.fillRect(0, 990, W, 90);
-  text('BGM：Gummy Drive', 40, 1048, 32, '#e6d6ff', '#3a0a7a', 4, 'left');
+  text('BGM：' + (C.title || 'Gummy Drive') + (C.diffName ? '　' + C.diffName : ''), 40, 1048, 32, '#e6d6ff', '#3a0a7a', 4, 'left');
   const go = t > GO, pulse = go ? 1 + 0.12 * Math.sin((t - GO) * 30) * Math.max(0, 1 - (t - GO) * 2) : 1;
   g.save(); g.translate(1700, 1035); g.scale(pulse, pulse);
   poly([[-200, -60], [200, -60], [180, 50], [-220, 50]], go ? '#ffe14d' : '#2bdcff');
@@ -1071,7 +1071,7 @@ function drawVictory(t, st) {
   const lb = ease((u - 0.6) / 0.35);
   g.save(); g.translate(420 - (1 - lb) * 500, 760); g.rotate(-0.26); g.globalAlpha = lb;
   text('清波寨的落汤鸡', 0, -90, 44, '#fff', '#7a0040', 6, 'left');
-  text('Gummy Drive', 0, -20, 66, '#fff', '#7a0040', 9, 'left');
+  text(C.title || 'Gummy Drive', 0, -20, (C.title || '').length > 14 ? 52 : 66, '#fff', '#7a0040', 9, 'left');
   text('汤汤 & 陈千语', 380, -90, 34, '#ffd6ec', '#7a0040', 5, 'left');
   text(`准确率  ${acc.toFixed(2)}%`, 0, 50, 46, '#ffe14d', '#7a0040', 7, 'left');
   text('PERFECT', 0, 112, 34, LIME, '#2c4a00', 5, 'left'); text(String(st.perfect), 230, 112, 34, '#fff', '#7a0040', 5, 'left');
