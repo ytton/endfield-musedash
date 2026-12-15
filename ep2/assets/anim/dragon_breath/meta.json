@@ -1,0 +1,17 @@
+{
+ "fps": 24,
+ "frames": 43,
+ "w": 736,
+ "h": 440,
+ "charFrac": 0.8911222780569514,
+ "footFrac": 0.9899497487437185,
+ "anchorX": 0.44889779559118237,
+ "src": "dragon_breath.mp4",
+ "loop": [
+  12,
+  55
+ ],
+ "once": true,
+ "rate": 1.0,
+ "impact": 0.9
+}

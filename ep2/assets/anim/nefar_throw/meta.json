@@ -1,0 +1,17 @@
+{
+ "fps": 24,
+ "frames": 33,
+ "w": 464,
+ "h": 440,
+ "charFrac": 0.9730639730639731,
+ "footFrac": 0.98989898989899,
+ "anchorX": 0.38738019169329074,
+ "src": "nefar_throw.mp4",
+ "loop": [
+  22,
+  55
+ ],
+ "once": true,
+ "rate": 1.6,
+ "impact": 1.0
+}

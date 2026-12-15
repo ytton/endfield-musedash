@@ -1,0 +1,16 @@
+{
+ "fps": 24,
+ "frames": 89,
+ "w": 555,
+ "h": 380,
+ "charFrac": 0.68,
+ "footFrac": 0.99,
+ "anchorX": 0.353310502283105,
+ "src": "en_flamebig_ko.mp4",
+ "loop": [
+  7,
+  96
+ ],
+ "once": true,
+ "rate": 4.0
+}

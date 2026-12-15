@@ -1,0 +1,446 @@
+// 第二集可玩版：在 game.html?play 里加载。引擎每帧照常 drawFrame(t)，这里负责
+//   1. 音乐 / 台词 / 过场音效按时间排进 WebAudio，用音频时钟当游戏时钟
+//   2. 键盘 / 触屏输入 → 实时判定，写进每个音符的 result / jt（引擎据此算分、画打击和失误）
+//   3. 过场：<video> 盖在画布上，按时钟同步
+//   4. 玩家打漏时，搭档随机吐槽一句（用现成的台词音频）
+// 操作：F / D / ↑ = 上（空中轨），J / K / ↓ = 下（地面轨）；触屏点上半屏 / 下半屏。连打时随便按。
+(async () => {
+  const BASE = '../';
+  const Q = new URLSearchParams(location.search);
+  const OFFSET = (+Q.get('offset') || 0) / 1000;          // 手动校准：?offset=毫秒（正数 = 判定往后挪）
+  const PERFECT = 0.05, GREAT = 0.10, WINDOW = 0.13;
+
+  // ---------- 加载界面 ----------
+  let loadMsg = '加载中…';
+  const drawLoading = () => { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#120a35'; g.fillRect(0, 0, W, H);
+    text(loadMsg, W / 2, H / 2, 64, '#fff', '#3a0636', 8); };
+  drawLoading();
+  let readyDone = false; window.ready.then(() => (readyDone = true));
+  const prog = () => { if (readyDone) return; const L = window.__load;
+    loadMsg = `加载图片… ${L.done}/${L.total || '?'}`; drawLoading();
+    g.fillStyle = '#3a1670'; g.fillRect(560, 600, 800, 24); g.fillStyle = '#ff5fc8'; g.fillRect(560, 600, 800 * (L.total ? L.done / L.total : 0), 24);
+    requestAnimationFrame(prog); };
+  prog();
+  await window.ready;
+
+  // ---------- 画布铺满窗口（16:9），视频叠在同一位置 ----------
+  const stage = document.createElement('div'); stage.style.cssText = 'position:fixed;left:0;top:0';
+  cv.parentNode.insertBefore(stage, cv); stage.appendChild(cv);
+  cv.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%';
+  const fit = () => { const s = Math.min(innerWidth / W, innerHeight / H), w = W * s, h = H * s;
+    Object.assign(stage.style, { width: w + 'px', height: h + 'px', left: (innerWidth - w) / 2 + 'px', top: (innerHeight - h) / 2 + 'px' }); };
+  addEventListener('resize', fit); fit();
+
+  // ---------- 谱面：清掉剧本里的判定结果，改由玩家决定 ----------
+  const JUDGED = n => n.kind === 'tap' || n.kind === 'hold' || (n.kind === 'dodge' && n.parry);
+  const AUTO = n => n.kind === 'pick' || n.kind === 'heart' || n.kind === 'spike' || (n.kind === 'dodge' && !n.parry);
+  for (const n of C.notes) { delete n.result; delete n.miss; delete n.jt; n.presses = 0; }
+  C.voice = C.voice.filter(v => !v.miss);
+  const whoOf = (n, lane) => n.who === 'both' ? (lane === 'air' ? 'tang' : 'chen') : n.who;
+
+  // ---------- 音频 ----------
+  const AC = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+  const master = AC.createGain(); master.connect(AC.destination);
+  const bus = gain => { const n = AC.createGain(); n.gain.value = gain; n.connect(master); return n; };
+  const MUS = bus(0.75), SFXB = bus(0.6), VOX = bus(1.1), SWING = bus(0.25);
+  const getBuf = async url => AC.decodeAudioData(await (await fetch(url)).arrayBuffer());
+  let loaded = 0, total = 0;
+  const track = p => { total++; return p.then(x => { loaded++; loadMsg = `加载中… ${loaded}/${total}`; drawLoading(); return x; }); };
+  const SFX_NAMES = ['hit_chen_air', 'hit_chen_ground', 'hit_tang_air', 'hit_tang_ground', 'miss', 'pick', 'heart', 'whoosh'];
+  const TEASE_FILES = ['chen_ouch', 'tang_slow', 'tang_wa', 'chen_blown', 'tang_jam', 'chen_jam', 'chen_soaked', 'chen_sit', 'tang_again'];
+  const cfg = await (await fetch(BASE + 'video/cutscene/cuts.json')).json().catch(() => ({}));
+  const [music, sfxArr, teaseArr, csAud] = await Promise.all([
+    track(getBuf(BASE + 'audio/' + C.song)),
+    Promise.all(SFX_NAMES.map(k => track(getBuf(BASE + 'audio/sfx/' + k + '.wav')))),
+    Promise.all(TEASE_FILES.map(k => track(getBuf(BASE + 'audio/voice_lines/' + k + '.wav')))),
+    Promise.all(['cs1_pre', 'cs1', 'cs2'].map(k => track(getBuf(BASE + 'video/cutscene/' + k + '.wav')).catch(() => null))),
+    ...C.voice.map(v => track(getBuf(BASE + v.file).then(b => (v.buf = b)))),
+  ]);
+  const SEL_T1 = C.scenes[0].t1, SEL_V = {};
+  for (const v of C.voice) if (v.t < SEL_T1) SEL_V[v.who] = v;
+  C.voice = C.voice.filter(v => v.t >= SEL_T1);
+  const SFX = Object.fromEntries(SFX_NAMES.map((k, i) => [k, sfxArr[i]]));
+  const TEASE = Object.fromEntries(TEASE_FILES.map((k, i) => [k, teaseArr[i]]));
+  const play = (buf, when, out, offset = 0, dur) => { if (!buf) return;
+    const late = Math.max(0, AC.currentTime - when); if (offset + late >= buf.duration || (dur != null && late >= dur)) return;
+    const s = AC.createBufferSource(); s.buffer = buf; s.connect(out);
+    s.start(Math.max(AC.currentTime, when), offset + late, dur != null ? dur - late : undefined); return s; };
+
+  // ---------- 过场视频 ----------
+  const cuts = C.scenes.filter(s => s.id === 'cutscene');
+  const mkVideo = src => { const v = document.createElement('video'); v.src = BASE + 'video/cutscene/' + src; v.muted = true; v.playsInline = true; v.preload = 'auto';
+    v.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;pointer-events:none;background:#fff'; stage.appendChild(v); return v; };
+  const SEGS = [];
+  cuts.forEach((s, k) => {
+    const c = cfg[String(k + 1)] || {}; let start = s.t0;
+    if (c.pre) { SEGS.push({ v: mkVideo(c.pre), t0: c.pre_t0, t1: c.pre_t0 + c.pre_len, src: 0, fi: 0, fo: 0, aud: csAud[0], ain: 0 }); start = c.pre_t0 + c.pre_len; }
+    SEGS.push({ v: mkVideo(`cs${k + 1}.mp4`), t0: start, t1: s.t1, src: c.in || 0, fi: 0.3, fo: 0.3, aud: csAud[k === 0 ? 1 : 2], ain: c.in || 0 });
+  });
+  const syncVideos = t => {
+    for (const s of SEGS) {
+      const want = s.src + (t - s.t0), on = t >= s.t0 && t < s.t1 + 0.034;
+      if (!on) { if (!s.v.paused) s.v.pause(); s.v.style.opacity = 0;
+        if (t > s.t0 - 1.5 && t < s.t0 && Math.abs(s.v.currentTime - s.src) > 0.05) s.v.currentTime = s.src;   // 提前定位，免得开播卡顿
+        continue; }
+      const d = s.v.duration || 99;
+      if (want >= d - 0.05) { if (!s.v.paused) s.v.pause(); }
+      else { if (s.v.paused) s.v.play().catch(() => {}); if (Math.abs(s.v.currentTime - want) > 0.12) s.v.currentTime = want; }
+      const a = t - s.t0, b = s.t1 - t;
+      s.v.style.opacity = Math.min(s.fi ? clamp(a / s.fi, 0, 1) : 1, s.fo ? clamp(b / s.fo, 0, 1) : 1);
+    }
+  };
+
+  // ---------- 时钟 ----------
+  let T0 = null;
+  const now = () => T0 == null ? -1 : AC.currentTime - (AC.outputLatency || AC.baseLatency || 0) - T0 - OFFSET;
+
+  function start(FROM) {
+    if (T0 != null) return;
+    AC.resume(); phase = 'game';
+    T0 = AC.currentTime + 0.4 - FROM;
+    for (const n of C.notes) if (n.t < FROM) { n.result = n.kind === 'pick' ? 'pick' : 'perfect'; n.jt = n.t; n.presses = n.hits || 0; n.done = true; }
+    play(music, T0, MUS);
+    for (const v of C.voice) if (v.t >= FROM) play(v.buf, T0 + v.t, VOX);
+    // 过场音效（和成片混音同一套时间）
+    for (const s of SEGS) if (s.aud) play(s.aud, T0 + s.t0, SFXB, s.ain, s.t1 - s.t0);
+    // 自动收集 / 躲避的音效提前排好
+    for (const n of C.notes) {
+      if (n.kind === 'pick') play(SFX.pick, T0 + n.t, SFXB);
+      else if (n.kind === 'heart') play(SFX.heart, T0 + n.t, SFXB);
+      else if (n.kind === 'spike') play(SFX.whoosh, T0 + n.t - 0.15, SFXB);
+      else if (n.kind === 'dodge' && !n.parry) play(SFX.whoosh, T0 + n.t - 0.1, SFXB);
+    }
+  }
+
+  // ---------- 判定 ----------
+  const held = { air: false, ground: false };
+  const hitSfx = (who, lane) => play(SFX[`hit_${who}_${lane}`], AC.currentTime, SFXB);
+  window.__empty = [];
+  function press(lane) {
+    if (phase !== 'game') return;
+    held[lane] = true;
+    const t = now();
+    const m = C.notes.find(n => n.kind === 'mash' && t >= n.t - 0.08 && t <= n.t2);
+    if (m) { m.presses++; m.lastPress = t; if (!m.result) { m.result = 'perfect'; m.jt = m.t; } hitSfx(whoOf(m, lane), lane); return; }
+    let best = null;
+    for (const n of C.notes) {
+      if (n.t > t + WINDOW) break;
+      if (!JUDGED(n) || n.result || n.lane !== lane || Math.abs(n.t - t) > WINDOW) continue;
+      if (!best || n.t < best.t) best = n;
+    }
+    if (!best) {   // 没有音符：照样出招（空挥），只有挥空的音效
+      const sc = sceneAt(t);
+      if (['run', 'boss1', 'boss2'].includes(sc.id) && t > sc.t0 + 0.9) {
+        const e = window.__empty; if (!e.length || t - e[e.length - 1].t > 0.06) { e.push({ t, lane }); play(SFX.whoosh, AC.currentTime, SWING); }
+      }
+      return;
+    }
+    const d = Math.abs(best.t - t);
+    best.result = d <= PERFECT ? 'perfect' : d <= GREAT ? 'great' : 'great'; best.jt = t;
+    if (best.kind === 'hold') { best.hj = best.result === 'great' ? 'GREAT' : 'PERFECT'; best.heldLane = lane; }
+    hitSfx(whoOf(best, lane), lane);
+  }
+  function release(lane) {
+    if (!held[lane] || phase !== 'game') { held[lane] = false; return; }
+    held[lane] = false;
+    const t = now();
+    for (const n of C.notes) if (n.kind === 'hold' && n.heldLane === lane && n.result && n.result !== 'miss' && t < n.t2 - 0.12 && t > n.t) {
+      n.result = 'miss'; n.miss = 'late'; n.rt = t; onMiss(n, t);
+    }
+  }
+
+  // ---------- 玩家打漏：失误音效 + 搭档吐槽（冷却 8 秒，不和剧本台词撞） ----------
+  let lastTease = -99;
+  const TEASES = {
+    chen: [[['chen_ouch', 'chen', '哎哟！', 0], ['tang_slow', 'tang', '慢半拍啦，小青龙！', 0.7]]],
+    tang: [[['tang_wa', 'tang', '呜哇——！', 0], ['chen_blown', 'chen', '喂，大当家，被吹飞啦？', 1.1]],
+           [['tang_jam', 'tang', '卡壳了！', 0], ['chen_jam', 'chen', '卡壳了？还嘴硬！', 0.9]],
+           [['chen_soaked', 'chen', '噗——落汤鸡大当家！', 0.2]],
+           [['chen_sit', 'chen', '哎呀，摔了个屁股墩儿？', 0.2], ['tang_again', 'tang', '哼！再来！', 2.2]]],
+  };
+  function onMiss(n, t) {
+    play(SFX.miss, AC.currentTime, SFXB);
+    const who = whoOf(n, n.lane), sc = sceneAt(t);
+    if (t - lastTease < 8 || !['run', 'boss1', 'boss2'].includes(sc.id)) return;
+    if (C.voice.some(v => !v.player && v.t > t - 1 && v.t < t + 4)) return;
+    lastTease = t;
+    const set = TEASES[who === 'chen' ? 'chen' : 'tang'], pick = set[Math.floor(Math.random() * set.length)];
+    for (const [f, w, s, dt] of pick) {
+      const v = { t: t + 0.05 + dt, who: w, text: s, dur: TEASE[f].duration + 0.25, player: true };
+      C.voice.push(v); play(TEASE[f], T0 + v.t, VOX);
+    }
+  }
+
+  // 自动演示：?play&auto 电脑替你按（也用来自测判定）；&auto=60 表示每个音符有 60% 打中率
+  const AUTOPLAY = Q.has('auto') ? (+Q.get('auto') || 100) / 100 : 0;
+  function autoplay(t) {
+    for (const n of C.notes) {
+      if (n.t > t + 0.05) break;
+      if (n.kind === 'mash' && t >= n.t && t <= n.t2 && t - (n.lastPress ?? -9) > 0.09) press(n.lane === 'air' ? 'air' : 'ground');
+      if (JUDGED(n) && !n.result && !n.autoSkip && t >= n.t - 0.012 && t - n.t < WINDOW) {
+        if (Math.random() < AUTOPLAY) { press(n.lane); if (n.kind !== 'hold') release(n.lane); } else n.autoSkip = true;
+      }
+      if (n.kind === 'hold' && n.heldLane && held[n.heldLane] && t >= n.t2 - 0.02) release(n.heldLane);
+    }
+  }
+  function update(t) {
+    if (AUTOPLAY) autoplay(t);
+    for (const n of C.notes) {
+      if (n.t > t + 0.2) break;
+      if (n.result) {
+        if (n.kind === 'hold' && n.result !== 'miss' && !n.done && t >= n.t2) { n.done = true; hitSfx(whoOf(n, n.lane), n.lane); }
+        continue;
+      }
+      if (JUDGED(n) && t > n.t + WINDOW) { n.result = 'miss'; n.miss = 'late'; n.jt = n.t + WINDOW; onMiss(n, t); }
+      else if (AUTO(n) && t >= n.t) { n.result = n.kind === 'spike' ? 'pass' : n.kind === 'pick' ? 'pick' : 'perfect'; n.jt = n.t; }
+      else if (n.kind === 'mash' && t >= n.t) { n.result = 'perfect'; n.jt = n.t; }
+    }
+  }
+
+  // ---------- 流程：标题 → 选人（←/→ 切换，ENTER 开始）→ 游戏 ⇄ 暂停 → 结算 / 失败 ----------
+  let phase = 'title';
+  const FROM_Q = +Q.get('from') || 0;
+  const ORDER = ['chen', 'tang'];
+  let selT0 = 0, selVoice = null, preview = null;
+  const selClock = () => performance.now() / 1000 - selT0;
+  function say(who, at) {
+    const v = SEL_V[who]; if (!v) return;
+    try { selVoice?.stop(); } catch (e) {}
+    selVoice = play(v.buf, AC.currentTime + 0.25, VOX);
+    window.__sel.line = { t: at + 0.25, dur: v.dur, text: v.text };
+  }
+  function enterSelect() {
+    AC.resume(); phase = 'select'; selT0 = performance.now() / 1000;
+    window.__sel = { cur: 'chen', prev: null, dir: 1, swT: 0, prevT0: 0, line: null, goT: null, clock: 0 };
+    // 选人时放一段副歌试听（循环），淡入
+    preview = AC.createBufferSource(); preview.buffer = music; preview.loop = true;
+    const A = C.bar0, B = Math.min(music.duration, A + 16 * C.beat * 4); preview.loopStart = A; preview.loopEnd = B;
+    const pg = AC.createGain(); pg.gain.setValueAtTime(0, AC.currentTime); pg.gain.linearRampToValueAtTime(0.6, AC.currentTime + 1);
+    preview.connect(pg); pg.connect(MUS); preview.start(AC.currentTime, A); preview.g = pg;
+    say('chen', 0.3);
+  }
+  function switchChar(dir) {
+    const S = window.__sel, c = selClock();
+    if (c - S.swT < 0.3) return;
+    const next = ORDER[(ORDER.indexOf(S.cur) + dir + ORDER.length) % ORDER.length];
+    Object.assign(S, { prev: S.cur, prevT0: S.swT, cur: next, dir, swT: c });
+    play(SFX.whoosh, AC.currentTime, SFXB); say(next, c);
+  }
+  function confirmSelect() {
+    const S = window.__sel, c = selClock(), FROM = SEL_T1 - 1.0, d = c - FROM;
+    // 把选人画面的时间换算到游戏时间轴：ENTER 闪一下 → 白闪 → 开跑
+    S.swT -= d; S.prevT0 -= d; if (S.line) S.line.t -= d; S.goT = FROM; S.clock = null;
+    preview.g.gain.setTargetAtTime(0, AC.currentTime, 0.12); preview.stop(AC.currentTime + 0.6);
+    play(SFX.pick, AC.currentTime, SFXB);
+    start(FROM);
+  }
+
+  // 暂停：挂起整个音频时钟（音乐、台词、判定时间一起停），恢复前 3-2-1 倒数
+  let frozenT = 0, cdT0 = 0;
+  function pauseGame() {
+    if (phase !== 'game' || now() >= C.dur - 0.5) return;
+    frozenT = Math.max(0, now()); phase = 'paused'; AC.suspend();
+    for (const s of SEGS) s.v.pause();
+    held.air = held.ground = false;
+  }
+  function resumeGame() { if (phase === 'paused') { phase = 'countdown'; cdT0 = performance.now(); } }
+
+  // 失败：任一角色血量见底
+  let failT = 0, failWho = 'chen', failSt = null;
+  function fail(t, st) {
+    phase = 'failed'; frozenT = t; failT = performance.now(); failSt = st;
+    failWho = st.hp.chen <= 0 ? 'chen' : 'tang';
+    master.gain.setTargetAtTime(0, AC.currentTime, 0.25);
+    for (const s of SEGS) s.v.pause();
+    const solo = AC.createGain(); solo.gain.value = 1.1; solo.connect(AC.destination);   // 主音轨已静音，惨叫单走一路
+    play(TEASE[failWho === 'chen' ? 'chen_ouch' : 'tang_wa'], AC.currentTime + 0.5, solo);
+  }
+
+  // ---------- 输入 ----------
+  const KEYS = { KeyF: 'air', KeyD: 'air', KeyW: 'air', ArrowUp: 'air', KeyJ: 'ground', KeyK: 'ground', KeyS: 'ground', ArrowDown: 'ground' };
+  const OK = c => c === 'Enter' || c === 'Space' || c === 'NumpadEnter';
+  function goFullscreen() {
+    if (!TOUCH || document.fullscreenElement) return;
+    const el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen;
+    try { const p = rq && rq.call(el, { navigationUI: 'hide' }); p && p.then && p.then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); } catch (e) {}
+  }
+  function begin() { goFullscreen(); if (FROM_Q) { AC.resume(); start(FROM_Q); } else enterSelect(); }
+  addEventListener('keydown', e => {
+    if (e.repeat) return;
+    const c = e.code;
+    if (phase === 'title') { if (KEYS[c] || OK(c)) { e.preventDefault(); begin(); } return; }
+    if (phase === 'select') {
+      if (c === 'ArrowLeft' || c === 'KeyA') switchChar(-1);
+      else if (c === 'ArrowRight' || c === 'KeyD') switchChar(1);
+      else if (OK(c) || c === 'KeyF' || c === 'KeyJ') confirmSelect();
+      else return;
+      e.preventDefault(); return;
+    }
+    if (c === 'KeyR' && phase !== 'game') { location.reload(); return; }
+    if (phase === 'paused') { if (c === 'Escape' || c === 'KeyP' || OK(c)) resumeGame(); e.preventDefault(); return; }
+    if (phase === 'failed') { if (OK(c)) location.reload(); return; }
+    if (phase !== 'game') return;
+    if (c === 'Escape' || c === 'KeyP') { pauseGame(); e.preventDefault(); return; }
+    if (c === 'KeyR' && now() >= C.dur - 0.01) { location.reload(); return; }
+    const lane = KEYS[c]; if (!lane) return;
+    e.preventDefault(); press(lane);
+  });
+  addEventListener('keyup', e => { const lane = KEYS[e.code]; if (lane) release(lane); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
+  addEventListener('blur', () => pauseGame());
+
+  // 画面坐标（1920×1080）
+  const PB = { x: W - 80, y: 70, r: 44 };                       // 暂停按钮
+  const BTN_RESUME = [660, 560, 600, 110], BTN_RETRY = [660, 700, 600, 110];
+  const inR = (x, y, [bx, by, bw, bh]) => x >= bx && x <= bx + bw && y >= by && y <= by + bh;
+  const pt = new Map();
+  stage.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    const r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
+    if (phase === 'title') { begin(); return; }
+    if (phase === 'select') {
+      if (x > 1460 && y > 960) confirmSelect();
+      else if (x < 420) switchChar(-1);
+      else if (x > 900 && x < 1300 && y > 420 && y < 700) switchChar(1);
+      return;
+    }
+    if (phase === 'paused') { if (inR(x, y, BTN_RESUME)) resumeGame(); else if (inR(x, y, BTN_RETRY)) location.reload(); return; }
+    if (phase === 'failed') { if (performance.now() - failT > 1200) location.reload(); return; }
+    if (phase !== 'game') return;
+    if (Math.hypot(x - PB.x, y - PB.y) < PB.r + 20) { pauseGame(); return; }
+    if (now() >= C.dur - 0.01) { location.reload(); return; }
+    const lane = x < W / 2 ? 'air' : 'ground';
+    pt.set(e.pointerId, lane); vbDown[lane] = performance.now(); press(lane);
+  });
+  const up = e => { const lane = pt.get(e.pointerId); if (lane) { pt.delete(e.pointerId); if (![...pt.values()].includes(lane)) release(lane); } };
+  addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  stage.style.touchAction = 'none';
+  document.body.style.cssText += ';user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent';
+  addEventListener('contextmenu', e => e.preventDefault());
+
+  // ---------- 画面 ----------
+  const PHONE = matchMedia('(pointer: coarse)').matches;   // 主输入是手指：手机 / 平板（带触屏的笔记本不算）
+  let TOUCH = PHONE;                                          // 任何一次触摸之后也显示虚拟按钮
+  stage.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') TOUCH = true; }, true);
+  const vbDown = { air: -1e9, ground: -1e9 };
+  function vButtons() {   // 手机虚拟按钮：左下 ↑（空中）、右下 ↓（地面）；整块半屏都能按，按钮只是提示
+    for (const [lane, x, lab, col] of [['air', 170, '↑', '#5fd3ff'], ['ground', W - 170, '↓', '#ff5fc8']]) {
+      const on = held[lane] || performance.now() - vbDown[lane] < 90, r = on ? 118 : 110;
+      g.save(); g.globalAlpha = on ? 0.75 : 0.38;
+      g.fillStyle = on ? col : 'rgba(20,8,50,.6)'; g.beginPath(); g.arc(x, 880, r, 0, 7); g.fill();
+      g.lineWidth = 8; g.strokeStyle = col; g.stroke();
+      text(lab, x, 912, 110, '#fff', '#1a0b3d', 8);
+      text(lane === 'air' ? '上' : '下', x, 1035, 34, '#fff', '#1a0b3d', 5); g.restore();
+    }
+  }
+  const portrait = () => PHONE && innerHeight > innerWidth;
+  // 竖屏提示：铺满整个屏幕的网页层（画在 16:9 画布里竖屏时太小）
+  const rot = document.createElement('div');
+  rot.innerHTML = '<div style="width:70px;height:120px;border:7px solid #fff;border-radius:14px;margin:0 auto 34px;animation:rt 1.6s ease-in-out infinite"></div>'
+    + '<div style="font:900 30px Round,sans-serif;color:#fff;text-shadow:0 0 6px #ff3fa8">请把手机横过来玩</div>'
+    + '<div style="font:700 17px Round,sans-serif;color:#cfc6ff;margin-top:14px">（记得关掉手机的方向锁定）</div>';
+  rot.style.cssText = 'position:fixed;inset:0;background:#120a35;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:10';
+  const kf = document.createElement('style'); kf.textContent = '@keyframes rt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}';
+  document.head.appendChild(kf); document.body.appendChild(rot);
+  function rotateHint(on) { rot.style.display = on ? 'flex' : 'none'; }
+  function titleScreen(tt) {
+    window.drawFrame(0.4);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = 'rgba(10,5,30,.72)'; g.fillRect(0, 0, W, H);
+    text('终末地 × 喵斯快跑　第 2 集', W / 2, 300, 80, '#fff', '#3a0636', 10);
+    text('汤汤 & 陈千语 vs 聂菲斯', W / 2, 400, 56, '#ffd84d', '#3a0636', 8);
+    const p = 1 + 0.05 * Math.sin(tt * 5);
+    g.save(); g.translate(W / 2, 600); g.scale(p, p); text(TOUCH ? '点击屏幕开始' : '按任意键或点击屏幕', 0, 0, 72, '#ff5fc8', '#fff', 10); g.restore();
+    if (TOUCH) {
+      text('左手按左半屏 ＝ 上（空中）　　右手按右半屏 ＝ 下（地面）', W / 2, 760, 44, '#fff', '#3a0636', 6);
+      text('连打时狂点　　右上角暂停　　建议横屏、戴耳机', W / 2, 840, 36, '#cfc6ff', '#3a0636', 5);
+    } else {
+      text('F / D / ↑ ＝ 上（空中）　　J / K / ↓ ＝ 下（地面）　　连打时随便狂按', W / 2, 760, 40, '#fff', '#3a0636', 6);
+      text('Esc / P 暂停　　鼠标：点左半屏 / 右半屏　　判定偏了可在网址后加 &offset=毫秒', W / 2, 830, 32, '#cfc6ff', '#3a0636', 5);
+    }
+  }
+  function selectHint(c) {
+    g.save(); g.globalAlpha = clamp((c - 1) / 0.5, 0, 1) * (0.75 + 0.25 * Math.sin(c * 4));
+    text(TOUCH ? '点 ◀ ▶ 切换角色　　点 ENTER 开始' : '← / → 切换角色　　Enter 开始', 960, 1048, 34, '#fff', '#3a0a7a', 5); g.restore();
+  }
+  function pauseBtn() {
+    g.save(); g.globalAlpha = 0.85; g.fillStyle = 'rgba(20,8,50,.55)'; g.beginPath(); g.arc(PB.x, PB.y, PB.r, 0, 7); g.fill();
+    g.lineWidth = 5; g.strokeStyle = '#fff'; g.stroke(); g.fillStyle = '#fff';
+    g.fillRect(PB.x - 16, PB.y - 20, 11, 40); g.fillRect(PB.x + 5, PB.y - 20, 11, 40); g.restore();
+  }
+  function dim(a) { g.fillStyle = `rgba(12,5,35,${a})`; g.fillRect(0, 0, W, H); }
+  function button([x, y, w, h], label, col) {
+    g.save(); g.fillStyle = col; g.beginPath(); g.moveTo(x + 30, y); g.lineTo(x + w, y); g.lineTo(x + w - 30, y + h); g.lineTo(x, y + h); g.closePath(); g.fill();
+    text(label, x + w / 2, y + h / 2 + 18, 54, '#fff', '#2a0a3a', 8); g.restore();
+  }
+  function pauseMenu() {
+    dim(0.62);
+    text('暂停', W / 2, 420, 130, '#fff', '#ff3fa8', 14);
+    button(BTN_RESUME, '继续（Esc）', '#ff3fa8'); button(BTN_RETRY, '重新开始（R）', '#5a3cc8');
+  }
+  function countdown() {
+    const e = (performance.now() - cdT0) / 1000, n = 3 - Math.floor(e / 0.6);
+    dim(0.35 * (1 - e / 1.8));
+    if (n >= 1) { const q = (e % 0.6) / 0.6; g.save(); g.translate(W / 2, 520); g.scale(1.6 - 0.6 * ease(q * 3), 1.6 - 0.6 * ease(q * 3)); g.globalAlpha = 1 - Math.max(0, q - 0.7) / 0.3;
+      text(String(n), 0, 0, 260, '#ffd84d', '#ff3fa8', 24); g.restore(); }
+    if (e >= 1.8) { phase = 'game'; AC.resume(); }
+  }
+  function failScreen() {
+    const e = (performance.now() - failT) / 1000;
+    // 画面褪色变暗
+    g.save(); g.filter = `grayscale(${Math.min(1, e / 0.6)}) brightness(${1 - 0.45 * Math.min(1, e / 0.6)})`; g.drawImage(cv, 0, 0); g.restore();
+    const q = ease((e - 0.4) / 0.4);
+    if (q > 0) {
+      g.save(); g.globalAlpha = q; poly([[0, 360], [W, 300], [W, 560], [0, 620]], 'rgba(40,0,30,.8)'); g.restore();
+      [...'FAILED'].forEach((ch, i) => { const p = ease((e - 0.5 - i * 0.07) / 0.2); if (p <= 0) return;
+        g.save(); g.translate(W / 2 - 375 + i * 150, 470 - (1 - p) * 80); g.rotate((i % 2 ? 1 : -1) * 0.06); g.scale(p, p);
+        text(ch, 0, 0, 190, '#9aa0b8', '#2a0a3a', 18); g.restore(); });
+      const nm = failWho === 'chen' ? '陈千语' : '汤汤';
+      g.save(); g.globalAlpha = ease((e - 1.0) / 0.4);
+      text(`${nm} 倒下了……`, W / 2, 700, 56, '#fff', '#2a0a3a', 8);
+      text(`得分 ${Math.round(failSt.score)}　　最大连击 ${failSt.maxCombo}　　进度 ${Math.round(frozenT / C.dur * 100)}%`, W / 2, 790, 40, '#ffd84d', '#2a0a3a', 6);
+      text('按 Enter / R 或点击屏幕重新开始', W / 2, 900, 44, '#ff8fd8', '#2a0a3a', 6);
+      g.restore();
+    }
+  }
+
+  // ---------- 内存：动画分组按进度加载、用完释放（全部常驻要 2.7 GB，手机会被杀掉） ----------
+  const scn = id => C.scenes.find(s => s.id === id);
+  const cs = C.scenes.filter(s => s.id === 'cutscene');
+  const KEYS_OF = g => (window.ANIMS_ALL || []).filter(k => window.ANIM_GROUP(k) === g);
+  // [开始加载, 释放] 的游戏时间
+  const WIN = { select: [-1e9, SEL_T1 + 0.5], boss1: [SEL_T1 + 0.6, cs[0].t1 + 0.5], boss2: [cs[0].t0 - 20, cs[1].t0 + 0.3],
+                base: [-1e9, cs[1].t0 + 0.3], victory: [cs[1].t0 + 0.3, 1e9] };
+  const gs = {};
+  function memSched(t) {
+    for (const [grp, [a, b]] of Object.entries(WIN)) {
+      if (t >= a && t < b && !gs[grp]) { gs[grp] = 'loading'; window.loadAnims(KEYS_OF(grp), true).then(() => { if (gs[grp] === 'loading') gs[grp] = 'loaded'; }); }
+      if (t >= b && gs[grp] !== 'dropped') { gs[grp] = 'dropped'; window.dropAnims(KEYS_OF(grp)); }
+    }
+  }
+
+  // ---------- 主循环 ----------
+  let fpsN = 0, fpsT = 0; window.__fps = 0;
+  function loop(ts) {
+    fpsN++; if (ts - fpsT > 1000) { window.__fps = fpsN; fpsN = 0; fpsT = ts; }
+    const pr = portrait(); rotateHint(pr);
+    if (pr) { if (phase === 'game') pauseGame(); requestAnimationFrame(loop); return; }
+    if (phase === 'title') titleScreen(ts / 1000);
+    else if (phase === 'select') { const c = selClock(); window.__sel.clock = c; window.drawFrame(1.0); g.setTransform(1, 0, 0, 1, 0, 0); selectHint(c); }
+    else if (phase === 'game') {
+      const t = Math.min(now(), C.dur);
+      update(t); memSched(t); window.drawFrame(Math.max(0, t)); syncVideos(t);
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      const sc = sceneAt(t);
+      if (['run', 'boss1', 'boss2'].includes(sc.id)) {
+        pauseBtn(); if (TOUCH) vButtons();
+        if (!AUTOPLAY) { const st = stateAt(t); if (st.hp.chen <= 0 || st.hp.tang <= 0) fail(t, st); }
+      }
+      if (t >= C.dur - 0.01) text('按 R 再来一局', W / 2, 60, 44, '#fff', '#7a0040', 6);
+    } else if (phase === 'paused' || phase === 'countdown') {
+      window.drawFrame(frozenT); g.setTransform(1, 0, 0, 1, 0, 0);
+      phase === 'paused' ? pauseMenu() : countdown();
+    } else if (phase === 'failed') { window.drawFrame(frozenT); g.setTransform(1, 0, 0, 1, 0, 0); failScreen(); }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();

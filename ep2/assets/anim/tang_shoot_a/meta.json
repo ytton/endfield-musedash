@@ -1,0 +1,16 @@
+{
+ "fps": 24,
+ "frames": 12,
+ "w": 546,
+ "h": 380,
+ "charFrac": 0.9243986254295533,
+ "footFrac": 0.9896907216494846,
+ "anchorX": 0.40370813397129185,
+ "src": "tang_shoot_dual.mp4",
+ "loop": [
+  21,
+  33
+ ],
+ "once": true,
+ "rate": 1.6
+}
