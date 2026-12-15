@@ -48,7 +48,8 @@ let ANIM = {}, NOW = 0;
 // 网页版（build_web.py 打包）把图片转成 webp，并在页面里设 window.IMG_EXT = 'webp'
 const EXT = window.IMG_EXT || 'png';
 window.__load = { done: 0, total: 0 };
-function load(src){ src = src.replace(/\.png$/, '.' + EXT); window.__load.total++;
+const PRE = u => (window.__pre ? window.__pre(u) : u);   // 可玩版开头预下载过的文件 → 内存里的 blob URL
+function load(src){ src = PRE(src.replace(/\.png$/, '.' + EXT)); window.__load.total++;
   return new Promise((ok, no) => { const i = new Image(); i.onload = () => { window.__load.done++; ok(i); }; i.onerror = () => { window.__load.done++; no(src); }; i.src = src; }); }
 
 // 动画分组：select 只在选人用；boss1 / boss2 只在各自 Boss 段；victory 只在结算；scripted 只给成片剧本失误用
@@ -59,9 +60,9 @@ async function loadAnims(keys, quiet) {
   await Promise.all(keys.map(async k => {
     if (ANIM[k]) return;
     try {
-      const r = await fetch('../assets/anim/' + k + '/meta.json'); if (!r.ok) return;
+      const r = await fetch(PRE('../assets/anim/' + k + '/meta.json')); if (!r.ok) return;
       const m = await r.json();
-      const lf = quiet ? (src => { const i = new Image(); i.src = src.replace(/\.png$/, '.' + EXT); return i.decode().then(() => i); }) : load;
+      const lf = quiet ? (src => { const i = new Image(); i.src = PRE(src.replace(/\.png$/, '.' + EXT)); return i.decode().then(() => i); }) : load;
       if (m.atlas) {   // 网页版：帧打包成几张大图集，少发请求
         const A = m.atlas, per = A.cols * A.rows, cw = A.fw + 2 * A.pad, ch = A.fh + 2 * A.pad;
         m.sheets = await Promise.all([...Array(A.n).keys()].map(s => lf('../assets/anim/' + k + '/atlas_' + s + '.png')));
@@ -871,19 +872,33 @@ function feverLayer(t, age, left) {
   for (const lane of ['air', 'ground']) {
     const y = LANE[lane];
     const lg = g.createLinearGradient(JX, 0, W, 0);
-    for (let k = 0; k <= 6; k++) lg.addColorStop(k / 6, `hsla(${(hue + k * 50) % 360},100%,65%,${(0.55 - k * 0.06) * fade})`);
+    for (let k = 0; k <= 6; k++) lg.addColorStop(k / 6, `hsla(${(hue + k * 50) % 360},100%,65%,${(0.55 - k * 0.06) * fade * (PLAY ? 0.45 : 1)})`);
     g.fillStyle = lg; g.fillRect(JX, y - 10 - 4 * pb, W - JX, 20 + 8 * pb);
   }
-  // 往左飘的星星和音符
+  // 往左飘的星星和音符（可玩版：只飘在轨道上下两侧，不画 ♪，免得和音符混）
   for (let k = 0; k < 26; k++) {
-    const sx = W - ((t * (300 + rnd(k) * 500) + rnd(k * 9.1) * W) % (W + 200)), sy = 120 + rnd(k * 4.7) * 760;
+    if (PLAY && k % 3 === 0) continue;
+    const sx = W - ((t * (300 + rnd(k) * 500) + rnd(k * 9.1) * W) % (W + 200));
+    const sy = PLAY ? (k % 2 ? 90 + rnd(k * 4.7) * 200 : 730 + rnd(k * 4.7) * 200) : 120 + rnd(k * 4.7) * 760;
     const c = `hsla(${(hue + k * 37) % 360},100%,72%,${0.8 * fade})`;
     if (k % 3) star(sx, sy + Math.sin(t * 3 + k) * 20, 10 + rnd(k * 2.3) * 14, c);
     else { g.fillStyle = c; g.font = '40px Round'; g.fillText(k % 2 ? '♪' : '♫', sx, sy); }
   }
   g.restore();
 }
+function feverBannerPlay(age) {
+  const a = Math.min(1, age / 0.12, (0.8 - age) / 0.25); if (a <= 0) return;
+  const hue = (age * 400) % 360, s = age < 0.15 ? 0.6 + 0.4 * ease(age / 0.15) : 1;
+  g.save(); g.globalAlpha = 0.72 * a; g.translate(W / 2 + 120, 215); g.rotate(-0.05); g.scale(s, s);
+  g.fillStyle = 'rgba(40,6,60,.55)'; g.fillRect(-420, -62, 840, 124);
+  const bg = g.createLinearGradient(-420, 0, 420, 0);
+  for (let k = 0; k <= 6; k++) bg.addColorStop(k / 6, `hsl(${(hue + k * 55) % 360},100%,62%)`);
+  g.fillStyle = bg; g.fillRect(-420, -62, 840, 7); g.fillRect(-420, 55, 840, 7);
+  text('FEVER!!  ×2', 0, 30, 96, '#fff', `hsl(${hue},100%,55%)`, 10);
+  g.restore();
+}
 function feverBanner(age) {
+  if (PLAY) return feverBannerPlay(age);
   // 一条彩虹斜带从右冲到中间停住，大字 FEVER!! 弹出，然后整条往左甩出
   const inq = ease(clamp(age / 0.25, 0, 1)), outq = clamp((age - 1.05) / 0.35, 0, 1);
   const x = W * 0.5 + (1 - inq) * W - outq * W * 1.2, hue = (age * 400) % 360;
@@ -968,7 +983,8 @@ function drawSelect(t) {
   text('ENTER', 0, 18, 64, go ? '#7a1fff' : '#fff', go ? '#fff' : '#3a0a7a', 8); g.restore();
   // 开头从黑淡入；结尾按下 ENTER 后白闪进游戏
   if (t < 0.35) { g.fillStyle = `rgba(0,0,0,${1 - t / 0.35})`; g.fillRect(0, 0, W, H); }
-  const wo = clamp((t - (T1 - 0.35)) / 0.35, 0, 1); if (wo > 0) { g.fillStyle = `rgba(255,255,255,${wo})`; g.fillRect(0, 0, W, H); }
+  // 可玩版：选人画面停多久都行，只有按下 ENTER 之后（goT 有值、时钟换成游戏时间）才白闪
+  const wo = S && S.goT == null ? 0 : clamp((t - (T1 - 0.35)) / 0.35, 0, 1); if (wo > 0) { g.fillStyle = `rgba(255,255,255,${wo})`; g.fillRect(0, 0, W, H); }
 }
 
 // ---------- 开场 READY / GO!（照官方：空场跑两小节，第一个音符前喊 GO） ----------
@@ -1149,7 +1165,7 @@ window.drawFrame = function (t) {
   if (window.__uiA > 0) { g.save(); g.globalAlpha = window.__uiA; drawNotes(t, st, sc); g.restore(); }
   if (window.__uiA > 0) { g.save(); g.globalAlpha = window.__uiA; drawUI(t, st, sc); if (window.__bubble) bubble(...window.__bubble); g.restore(); }
   window.__bubble = null;
-  if (fvx.on && t - fvx.f0 < 1.4) feverBanner(t - fvx.f0);
+  if (fvx.on && t - fvx.f0 < (PLAY ? 0.8 : 1.4)) feverBanner(t - fvx.f0);
   transOverlay(t);
   readyGo(t);
   if (sc.boss && t - sc.t0 < 1.8) warning(t - sc.t0, sc.boss === 'nefar' ? '聂菲斯·碾骨' : '征服者');

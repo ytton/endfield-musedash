@@ -1286,15 +1286,6 @@
    "who": "tang"
   },
   {
-   "t": 85.5121,
-   "lane": "air",
-   "kind": "hold",
-   "result": "perfect",
-   "t2": 86.9239,
-   "enemy": "star",
-   "who": "tang"
-  },
-  {
    "t": 87.2768,
    "lane": "ground",
    "kind": "tap",
@@ -1754,5 +1745,6 @@
    "who": "tang"
   }
  ],
+ "gain": 0.822,
  "difficulty": "easy"
 }

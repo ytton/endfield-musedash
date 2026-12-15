@@ -1,0 +1,3112 @@
+{
+ "cuts": {
+  "1": {
+   "pre": "cs1_pre.mp4",
+   "pre_t0": 66.9073,
+   "pre_len": 5.1,
+   "in": 4.1
+  }
+ },
+ "voice": [
+  {
+   "t": 0.45,
+   "who": "chen",
+   "text": "轮到我们了，该出手时就出手嘛。",
+   "file": "../audio/voices/chen-qianyu/chr_0005_chen_chrbark_join_01.mp3",
+   "dur": 2.87
+  },
+  {
+   "t": 3.55,
+   "who": "tang",
+   "text": "放心，我罩着你们。",
+   "file": "../audio/voices/tangtang/chr_0027_tangtang_explocomm_ms_begin_01.mp3",
+   "dur": 2.14
+  },
+  {
+   "t": 5.007,
+   "who": "tang",
+   "text": "小青龙，别给我丢人啊！",
+   "file": "audio/voice_lines/tang_dontlose.wav",
+   "dur": 2.15
+  },
+  {
+   "t": 7.107,
+   "who": "chen",
+   "text": "看好了你！",
+   "file": "audio/voice_lines/chen_watch.wav",
+   "dur": 1.8
+  },
+  {
+   "t": 14.907,
+   "who": "chen",
+   "text": "哎哟！",
+   "file": "audio/voice_lines/chen_ouch.wav",
+   "miss": true,
+   "dur": 1.8
+  },
+  {
+   "t": 15.607,
+   "who": "tang",
+   "text": "慢半拍啦，小青龙！",
+   "file": "audio/voice_lines/tang_slow.wav",
+   "miss": true,
+   "dur": 2.02
+  },
+  {
+   "t": 20.907,
+   "who": "chen",
+   "text": "这家伙交给我！",
+   "file": "audio/voice_lines/chen_mine.wav",
+   "dur": 1.8
+  },
+  {
+   "t": 28.157,
+   "who": "tang",
+   "text": "哟，五十连，还凑合吧。",
+   "file": "audio/voice_lines/tang_c50.wav",
+   "dur": 2.63
+  },
+  {
+   "t": 39.157,
+   "who": "tang",
+   "text": "一百连？行啊你，没白跟姑奶奶混！",
+   "file": "audio/voice_lines/tang_c100.wav",
+   "dur": 3.82
+  },
+  {
+   "t": 39.857,
+   "who": "chen",
+   "text": "来劲了！这下可不客气了！",
+   "file": "audio/voice_lines/chen_fever.wav",
+   "dur": 2.8
+  },
+  {
+   "t": 42.957,
+   "who": "chen",
+   "text": "谁跟你混了！",
+   "file": "audio/voice_lines/chen_nottyours.wav",
+   "dur": 1.8
+  },
+  {
+   "t": 54.557,
+   "who": "tang",
+   "text": "一百五！算你厉害，行了吧。",
+   "file": "audio/voice_lines/tang_c150.wav",
+   "dur": 2.8
+  },
+  {
+   "t": 66.507,
+   "who": "tang",
+   "text": "漂亮！这一下我给满分！",
+   "file": "audio/voice_lines/tang_ko.wav",
+   "dur": 2.11
+  },
+  {
+   "t": 76.757,
+   "who": "tang",
+   "text": "姑奶奶来了！看我的！",
+   "file": "audio/voice_lines/tang_here.wav",
+   "dur": 2.14
+  },
+  {
+   "t": 79.957,
+   "who": "chen",
+   "text": "哟，大当家，还真有两下子！",
+   "file": "audio/voice_lines/chen_c250.wav",
+   "dur": 3.02
+  },
+  {
+   "t": 82.957,
+   "who": "tang",
+   "text": "那是！",
+   "file": "audio/voice_lines/tang_sure.wav",
+   "dur": 1.8
+  },
+  {
+   "t": 86.507,
+   "who": "tang",
+   "text": "这么大一只……姑奶奶才不怕！",
+   "file": "audio/voice_lines/tang_dragon.wav",
+   "dur": 2.98
+  },
+  {
+   "t": 93.707,
+   "who": "tang",
+   "text": "呜哇——！",
+   "file": "audio/voice_lines/tang_wa.wav",
+   "miss": true,
+   "dur": 2.72
+  },
+  {
+   "t": 96.157,
+   "who": "chen",
+   "text": "喂，大当家，被吹飞啦？",
+   "file": "audio/voice_lines/chen_blown.wav",
+   "miss": true,
+   "dur": 2.25
+  },
+  {
+   "t": 99.139,
+   "who": "tang",
+   "text": "卡壳了！",
+   "file": "audio/voice_lines/tang_jam.wav",
+   "miss": true,
+   "dur": 1.8
+  },
+  {
+   "t": 100.407,
+   "who": "chen",
+   "text": "卡壳了？还嘴硬！",
+   "file": "audio/voice_lines/chen_jam.wav",
+   "miss": true,
+   "dur": 3.9
+  },
+  {
+   "t": 106.657,
+   "who": "chen",
+   "text": "噗——落汤鸡大当家！",
+   "file": "audio/voice_lines/chen_soaked.wav",
+   "miss": true,
+   "dur": 2.89
+  },
+  {
+   "t": 111.907,
+   "who": "chen",
+   "text": "哎呀，摔了个屁股墩儿？",
+   "file": "audio/voice_lines/chen_sit.wav",
+   "miss": true,
+   "dur": 2.63
+  },
+  {
+   "t": 114.257,
+   "who": "tang",
+   "text": "哼！再来！",
+   "file": "audio/voice_lines/tang_again.wav",
+   "miss": true,
+   "dur": 1.8
+  },
+  {
+   "t": 122.707,
+   "who": "chen",
+   "text": "这才像话！冲啊大当家！",
+   "file": "audio/voice_lines/chen_charge.wav",
+   "dur": 2.59
+  },
+  {
+   "t": 132.457,
+   "who": "chen",
+   "text": "交给我吧！",
+   "file": "../audio/voices/chen-qianyu/chr_0005_chen_combat_skill_comb_ready_02.mp3",
+   "dur": 1.8
+  },
+  {
+   "t": 137.407,
+   "who": "tang",
+   "text": "踏潮来咯！",
+   "file": "../audio/voices/tangtang/chr_0027_tangtang_mono_skill_nor_02.mp3",
+   "dur": 1.87
+  },
+  {
+   "t": 140.407,
+   "who": "chen",
+   "text": "剑起有光，光若奔夜！",
+   "file": "../audio/voices/chen-qianyu/chr_0005_chen_combat_intobattle_01.mp3",
+   "dur": 2.46
+  },
+  {
+   "t": 146.107,
+   "who": "tang",
+   "text": "怎么样，姑奶奶厉害吧！",
+   "file": "audio/voice_lines/tang_win.wav",
+   "dur": 2.46
+  },
+  {
+   "t": 148.607,
+   "who": "chen",
+   "text": "是是是，大当家最厉害～",
+   "file": "audio/voice_lines/chen_yesyes.wav",
+   "dur": 3.48
+  }
+ ],
+ "bpm": 150.0,
+ "bar0": 10.857,
+ "beat": 0.4,
+ "song": "cands/drum-n-bass-drum-and-bass-speed-151761.mp3",
+ "dur": 156.457,
+ "fever": [
+  [
+   39.657,
+   52.457
+  ],
+  [
+   76.457,
+   86.057
+  ],
+  [
+   121.257,
+   134.057
+  ]
+ ],
+ "scenes": [
+  {
+   "id": "select",
+   "t0": 0.0,
+   "t1": 4.457,
+   "bg": "wuling_wild"
+  },
+  {
+   "id": "run",
+   "t0": 4.457,
+   "t1": 12.457,
+   "bg": "wuling_wild",
+   "runner": "chen",
+   "spirit": "tang"
+  },
+  {
+   "id": "run",
+   "t0": 12.457,
+   "t1": 20.457,
+   "bg": "wuling_street",
+   "runner": "chen",
+   "spirit": "tang"
+  },
+  {
+   "id": "boss1",
+   "t0": 20.457,
+   "t1": 67.357,
+   "bg": "wuling_city",
+   "runner": "chen",
+   "spirit": "tang",
+   "boss": "nefar"
+  },
+  {
+   "id": "cutscene",
+   "t0": 67.357,
+   "t1": 76.457,
+   "label": "H3 过场：聂菲斯化龙，陈千语被掀飞，汤汤顶上"
+  },
+  {
+   "id": "run",
+   "t0": 76.457,
+   "t1": 86.057,
+   "bg": "qingbo_night",
+   "runner": "tang",
+   "spirit": "chen",
+   "boss_far": "dragon"
+  },
+  {
+   "id": "boss2",
+   "t0": 86.057,
+   "t1": 134.557,
+   "bg": "qingbo_night",
+   "runner": "tang",
+   "spirit": "chen",
+   "boss": "dragon"
+  },
+  {
+   "id": "cutscene",
+   "t0": 134.557,
+   "t1": 145.257,
+   "label": "H3 过场：踏潮卷浪 × 剑起有光，一剑斩龙"
+  },
+  {
+   "id": "victory",
+   "t0": 145.257,
+   "t1": 156.457
+  }
+ ],
+ "notes": [
+  {
+   "t": 7.657,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 7.857,
+   "lane": "air",
+   "kind": "pick",
+   "result": "pick",
+   "enemy": "note",
+   "who": "chen"
+  },
+  {
+   "t": 8.057,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 8.257,
+   "lane": "air",
+   "kind": "pick",
+   "result": "pick",
+   "enemy": "note",
+   "who": "chen"
+  },
+  {
+   "t": 8.457,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 8.657,
+   "lane": "air",
+   "kind": "pick",
+   "result": "pick",
+   "enemy": "note",
+   "who": "chen"
+  },
+  {
+   "t": 8.857,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 9.057,
+   "lane": "air",
+   "kind": "pick",
+   "result": "pick",
+   "enemy": "note",
+   "who": "chen"
+  },
+  {
+   "t": 9.257,
+   "lane": "ground",
+   "kind": "hold",
+   "result": "perfect",
+   "t2": 10.457,
+   "enemy": "star",
+   "who": "chen"
+  },
+  {
+   "t": 9.657,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen",
+   "spirit": true
+  },
+  {
+   "t": 10.057,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen",
+   "spirit": true
+  },
+  {
+   "t": 10.857,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 11.057,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 11.257,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 11.457,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 12.057,
+   "lane": "air",
+   "kind": "heart",
+   "result": "pick",
+   "enemy": "heart",
+   "who": "chen"
+  },
+  {
+   "t": 12.657,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 12.857,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 13.257,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 13.457,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 13.657,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 14.057,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 14.457,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 14.857,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "miss",
+   "enemy": "mob",
+   "who": "chen",
+   "miss": "late"
+  },
+  {
+   "t": 15.257,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 15.657,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 16.057,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 16.657,
+   "lane": "air",
+   "kind": "pick",
+   "result": "pick",
+   "enemy": "note",
+   "who": "chen"
+  },
+  {
+   "t": 16.857,
+   "lane": "air",
+   "kind": "pick",
+   "result": "pick",
+   "enemy": "note",
+   "who": "chen"
+  },
+  {
+   "t": 17.057,
+   "lane": "air",
+   "kind": "pick",
+   "result": "pick",
+   "enemy": "note",
+   "who": "chen"
+  },
+  {
+   "t": 17.457,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 18.057,
+   "lane": "ground",
+   "kind": "spike",
+   "result": "pass",
+   "enemy": "spike",
+   "who": "chen"
+  },
+  {
+   "t": 18.857,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 19.057,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 19.257,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 19.457,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 19.657,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 19.857,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 20.057,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen",
+   "double": true
+  },
+  {
+   "t": 20.057,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen",
+   "double": true
+  },
+  {
+   "t": 20.457,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 21.257,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 22.057,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 22.857,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 23.657,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 23.857,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 24.057,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 24.257,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 24.457,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 24.657,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 24.857,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 25.057,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 25.257,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 25.457,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 25.657,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 26.057,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 26.257,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 26.457,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen"
+  },
+  {
+   "t": 26.857,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "double": true
+  },
+  {
+   "t": 26.857,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "double": true
+  },
+  {
+   "t": 27.257,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 27.857,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 28.057,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 28.257,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 28.457,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 28.657,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 29.057,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 29.257,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 29.657,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 30.057,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 30.257,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 30.457,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 30.657,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 30.857,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 31.057,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 31.257,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 31.457,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 31.657,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 31.857,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 32.057,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 32.457,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 32.657,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 32.857,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 33.257,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 33.457,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 33.657,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 33.857,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 34.057,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 34.257,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 34.457,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 34.657,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 34.857,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 35.057,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 35.257,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 35.457,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 35.657,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 35.857,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 36.057,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 36.257,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 36.457,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 36.657,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 36.857,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 37.057,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 37.257,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 37.457,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 37.657,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "double": true
+  },
+  {
+   "t": 37.657,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "double": true
+  },
+  {
+   "t": 38.057,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 38.257,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 38.457,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 38.657,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 38.857,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 39.057,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 39.257,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "double": true
+  },
+  {
+   "t": 39.257,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "double": true
+  },
+  {
+   "t": 39.657,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "double": true
+  },
+  {
+   "t": 39.657,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "double": true
+  },
+  {
+   "t": 39.857,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 40.457,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 40.657,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 41.057,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 41.257,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 41.457,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 42.057,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 42.257,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 42.457,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 42.857,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "double": true
+  },
+  {
+   "t": 42.857,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "double": true
+  },
+  {
+   "t": 43.257,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "double": true
+  },
+  {
+   "t": 43.257,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "double": true
+  },
+  {
+   "t": 43.457,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 43.657,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "double": true
+  },
+  {
+   "t": 43.657,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "double": true
+  },
+  {
+   "t": 44.057,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "double": true
+  },
+  {
+   "t": 44.057,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "double": true
+  },
+  {
+   "t": 44.257,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 44.457,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "double": true
+  },
+  {
+   "t": 44.457,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "double": true
+  },
+  {
+   "t": 44.857,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "double": true
+  },
+  {
+   "t": 44.857,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "double": true
+  },
+  {
+   "t": 45.057,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 45.257,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "double": true
+  },
+  {
+   "t": 45.257,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "double": true
+  },
+  {
+   "t": 45.657,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "double": true
+  },
+  {
+   "t": 45.657,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "double": true
+  },
+  {
+   "t": 46.057,
+   "lane": "air",
+   "kind": "hold",
+   "result": "perfect",
+   "t2": 47.657,
+   "enemy": "star",
+   "who": "chen"
+  },
+  {
+   "t": 46.457,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen",
+   "spirit": true
+  },
+  {
+   "t": 46.857,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen",
+   "spirit": true
+  },
+  {
+   "t": 47.257,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen",
+   "spirit": true
+  },
+  {
+   "t": 48.457,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 48.857,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 49.257,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 49.457,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 49.657,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 49.857,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 50.057,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 50.257,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 50.457,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "double": true
+  },
+  {
+   "t": 50.457,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "double": true
+  },
+  {
+   "t": 52.457,
+   "lane": "ground",
+   "kind": "dodge",
+   "result": "perfect",
+   "enemy": "claw",
+   "who": "chen",
+   "warn": 1.6,
+   "parry": true
+  },
+  {
+   "t": 53.257,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 53.457,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 53.657,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 53.857,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 54.057,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 54.257,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 54.457,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 54.857,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 55.057,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 55.257,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 55.657,
+   "lane": "ground",
+   "kind": "hold",
+   "result": "perfect",
+   "t2": 57.257,
+   "enemy": "star",
+   "who": "chen"
+  },
+  {
+   "t": 56.057,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen",
+   "spirit": true
+  },
+  {
+   "t": 56.457,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen",
+   "spirit": true
+  },
+  {
+   "t": 56.857,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "chen",
+   "spirit": true
+  },
+  {
+   "t": 57.657,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 58.057,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 58.457,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 58.857,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 59.057,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 59.257,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 59.457,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 59.657,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 59.857,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 60.057,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen"
+  },
+  {
+   "t": 62.057,
+   "lane": "air",
+   "kind": "dodge",
+   "result": "perfect",
+   "enemy": "claw",
+   "who": "chen",
+   "warn": 1.6,
+   "parry": true
+  },
+  {
+   "t": 62.057,
+   "lane": "ground",
+   "kind": "mash",
+   "result": "perfect",
+   "t2": 66.457,
+   "hits": 22,
+   "enemy": "boss",
+   "who": "chen",
+   "boss_ko": true
+  },
+  {
+   "t": 79.057,
+   "lane": "air",
+   "kind": "pick",
+   "result": "pick",
+   "enemy": "note",
+   "who": "tang"
+  },
+  {
+   "t": 79.257,
+   "lane": "air",
+   "kind": "pick",
+   "result": "pick",
+   "enemy": "note",
+   "who": "tang"
+  },
+  {
+   "t": 79.457,
+   "lane": "air",
+   "kind": "pick",
+   "result": "pick",
+   "enemy": "note",
+   "who": "tang"
+  },
+  {
+   "t": 79.657,
+   "lane": "air",
+   "kind": "hold",
+   "result": "perfect",
+   "t2": 81.257,
+   "enemy": "star",
+   "who": "tang"
+  },
+  {
+   "t": 80.057,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "tang",
+   "spirit": true
+  },
+  {
+   "t": 80.457,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "tang",
+   "spirit": true
+  },
+  {
+   "t": 80.857,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "tang",
+   "spirit": true
+  },
+  {
+   "t": 81.657,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "tang"
+  },
+  {
+   "t": 81.857,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "tang"
+  },
+  {
+   "t": 82.057,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "tang"
+  },
+  {
+   "t": 82.257,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "tang"
+  },
+  {
+   "t": 82.457,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "tang"
+  },
+  {
+   "t": 82.657,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "tang"
+  },
+  {
+   "t": 82.857,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "tang"
+  },
+  {
+   "t": 83.657,
+   "lane": "ground",
+   "kind": "spike",
+   "result": "pass",
+   "enemy": "spike",
+   "who": "tang"
+  },
+  {
+   "t": 84.857,
+   "lane": "air",
+   "kind": "heart",
+   "result": "pick",
+   "enemy": "heart",
+   "who": "tang"
+  },
+  {
+   "t": 85.457,
+   "lane": "air",
+   "kind": "pick",
+   "result": "pick",
+   "enemy": "note",
+   "who": "tang"
+  },
+  {
+   "t": 85.657,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "tang"
+  },
+  {
+   "t": 85.857,
+   "lane": "air",
+   "kind": "pick",
+   "result": "pick",
+   "enemy": "note",
+   "who": "tang"
+  },
+  {
+   "t": 86.057,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 86.457,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 87.057,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 87.257,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 87.457,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 87.657,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "double": true
+  },
+  {
+   "t": 87.657,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "double": true
+  },
+  {
+   "t": 87.857,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 88.057,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 88.257,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 88.857,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 89.257,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 89.457,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 89.657,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 90.057,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 90.257,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 90.457,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 90.857,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 91.057,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 91.257,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 91.457,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 91.657,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 93.657,
+   "lane": "air",
+   "kind": "dodge",
+   "result": "miss",
+   "enemy": "breath",
+   "who": "tang",
+   "warn": 1.6,
+   "miss": "knock"
+  },
+  {
+   "t": 94.457,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 94.657,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 94.857,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 95.057,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 95.257,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 95.657,
+   "lane": "ground",
+   "kind": "mash",
+   "result": "miss",
+   "t2": 100.057,
+   "hits": 22,
+   "enemy": "bigflame",
+   "who": "tang",
+   "miss": "jam"
+  },
+  {
+   "t": 100.457,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 100.657,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 100.857,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 101.057,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 101.257,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 101.457,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 101.657,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "double": true
+  },
+  {
+   "t": 101.657,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "double": true
+  },
+  {
+   "t": 102.057,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "double": true
+  },
+  {
+   "t": 102.057,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "double": true
+  },
+  {
+   "t": 102.457,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "double": true
+  },
+  {
+   "t": 102.457,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "double": true
+  },
+  {
+   "t": 102.657,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 102.857,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "double": true
+  },
+  {
+   "t": 102.857,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "double": true
+  },
+  {
+   "t": 103.257,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "double": true
+  },
+  {
+   "t": 103.257,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "double": true
+  },
+  {
+   "t": 103.657,
+   "lane": "air",
+   "kind": "hold",
+   "result": "miss",
+   "t2": 106.457,
+   "enemy": "flame",
+   "who": "tang",
+   "miss": "soaked"
+  },
+  {
+   "t": 106.857,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 107.057,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 107.257,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 107.457,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 107.657,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 107.857,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 108.057,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 108.257,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 108.457,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 108.657,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 108.857,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 109.257,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 109.457,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 110.057,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "double": true
+  },
+  {
+   "t": 110.057,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "double": true
+  },
+  {
+   "t": 110.257,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 110.457,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 110.657,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 110.857,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 111.657,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "miss",
+   "enemy": "claw_big",
+   "who": "tang",
+   "miss": "sit"
+  },
+  {
+   "t": 115.257,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 115.657,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 115.857,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 116.057,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 116.257,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 116.457,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "double": true
+  },
+  {
+   "t": 116.457,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "double": true
+  },
+  {
+   "t": 116.657,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 117.257,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 117.457,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 117.857,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 118.057,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 118.257,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 118.457,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 118.857,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 119.057,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 119.257,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 119.657,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 119.857,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 120.057,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 120.257,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 120.457,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 120.657,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 120.857,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 121.057,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 121.257,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 121.457,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 121.657,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 121.857,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 122.057,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 122.257,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 122.457,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 122.657,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 122.857,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 123.057,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 123.257,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 123.457,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 123.657,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 123.857,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 124.057,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 124.457,
+   "lane": "ground",
+   "kind": "hold",
+   "result": "perfect",
+   "t2": 126.057,
+   "enemy": "star",
+   "who": "tang"
+  },
+  {
+   "t": 124.857,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "tang",
+   "spirit": true
+  },
+  {
+   "t": 125.257,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "tang",
+   "spirit": true
+  },
+  {
+   "t": 125.657,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "tang",
+   "spirit": true
+  },
+  {
+   "t": 126.457,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "double": true
+  },
+  {
+   "t": 126.457,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "double": true
+  },
+  {
+   "t": 126.657,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 126.857,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "double": true
+  },
+  {
+   "t": 126.857,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "double": true
+  },
+  {
+   "t": 127.257,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "double": true
+  },
+  {
+   "t": 127.257,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "double": true
+  },
+  {
+   "t": 127.457,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 127.657,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 127.857,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 128.057,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 128.457,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 128.657,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 128.857,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 129.257,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 129.457,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 129.657,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 129.857,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 130.057,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 130.257,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 130.457,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang"
+  },
+  {
+   "t": 130.857,
+   "lane": "ground",
+   "kind": "mash",
+   "result": "perfect",
+   "t2": 133.657,
+   "hits": 14,
+   "enemy": "dragon",
+   "who": "tang"
+  }
+ ],
+ "gain": 0.61
+}
