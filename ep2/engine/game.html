@@ -21,7 +21,8 @@ const GH_CV = document.createElement('canvas'); GH_CV.width = 1000; GH_CV.height
 const GROUND = 705;            // 角色脚底
 const LANE = { air: 410, ground: 615 };   // 判定圈中心
 const CHAIN = 0.45;
-const FIRST_HIT = 0.22;         // 第一招（单发地面攻击）的时长            // 连招间隔：同轨敌人相隔这么近才接下一招
+const FIRST_HIT = 0.22;
+const ATK_SPEED = 1.4;          // 攻击动画整体加速（官方出招几乎是定格）         // 第一招（单发地面攻击）的时长            // 连招间隔：同轨敌人相隔这么近才接下一招
 const JX = 470;                // 判定线 x
 const RX = 270;                // 跑者 x
 const SPEED = 1150;            // 音符速度 px/s
@@ -656,7 +657,7 @@ function runnerPose(who, t, st, sc) {
     // 跃到两条轨道中间出招，配一道同时盖住上下两个判定圈的特效
     const up = Math.min(1, hb / 0.08), dn = hb > 0.3 ? (hb - 0.3) / 0.1 : 0;
     if (who === 'chen' && ANIM.chen_shoryu_a) {   // 升龙斩：0.2 秒从地面冲到空中，停一下再落
-      const r = Math.min(1, hb / 0.2); return { k: 'chen_shoryu_a', y: -205 * (1 - (1 - r) * (1 - r)) * (1 - dn * dn), at: hb, both: hb };
+      const r = Math.min(1, hb / 0.06); return { k: 'chen_shoryu_a', y: -205 * (1 - (1 - r) * (1 - r)) * (1 - dn * dn), at: hb, both: hb };
     }
     if (ANIM[who + '_both_a']) return { k: who + '_both_a', y: -100 * up * (1 - dn), at: hb, both: hb };
     return { k: ANIM[who + '_air_a'] ? who + '_air_a' : who + '_spin_a', y: -110 * up * (1 - dn), at: hb, both: hb, trail: true };
@@ -674,7 +675,7 @@ function runnerPose(who, t, st, sc) {
   if (ha < AH && ha <= hg) {
     if (!ANIM[airK]) return { k: who === 'tang' ? 'tang_shoot' : 'chen_leap', y: -205 * (1 - Math.pow(ha / 0.22, 4)) };
     const land = ha > AH - 0.14 ? (ha - (AH - 0.14)) / 0.14 : 0;
-    const lift = st.aIdx === 0 ? 1 - Math.pow(1 - Math.min(1, ha / 0.12), 2) : 1;   // 上挑斩：0.12 秒从地面升上去
+    const lift = st.aIdx === 0 ? 1 - Math.pow(1 - Math.min(1, ha / 0.035), 2) : 1;   // 上挑：照官方，几乎瞬间到空中
     return { k: airK, y: -205 * lift * (1 - land * land), at: ha };
   }
   // 地面：从空中打地面音符用下劈；连续地面攻击在三招之间轮换
@@ -682,10 +683,10 @@ function runnerPose(who, t, st, sc) {
   const gk = st.gDown && ANIM[who + '_down_a'] ? who + '_down_a' : combo.length ? combo[st.gIdx % combo.length] : null;
   const GH = gk ? 0.32 : 0.18;
   if (hg < GH && gk && gk.endsWith('_down_a')) {   // 空中 → 地面：0.1 秒从空中劈/射下来（像喵斯那样快速下劈），落地出招
-    const q = Math.min(1, hg / 0.1);
+    const q = Math.min(1, hg / 0.05);
     return { k: gk, y: -205 * (1 - q * q), at: hg + 0.12, dive: q, x: 0 };
   }
-  if (gk && gk === combo[0] && hg < FIRST_HIT) return { k: gk, y: 0, at: hg * 1.5 };   // 第一招：1.5 倍速，干脆利落
+  if (gk && gk === combo[0] && hg < FIRST_HIT) return { k: gk, y: 0, at: hg };   // 第一招（整体已加速）
   if (gk && gk === combo[0]) return { k: who + '_run', y: 0, run: true };
   if (hg < GH) return gk ? { k: gk, y: 0, at: hg } : { k: who === 'tang' ? 'tang_wave' : 'chen_slash', y: 0 };
   return { k: who + '_run', y: 0, run: true };
@@ -700,7 +701,7 @@ function drawRunner(who, t, st, x0 = RX, h = 300) {
   const rot = p.run ? 0.05 + Math.sin(ph * Math.PI * 2) * 0.025 : 0;
   // 影子
   g.save(); g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(x0 + (p.x || 0), GROUND + 4, 90, 16, 0, 0, 7); g.fill(); g.restore();
-  const at = p.at ?? (p.run ? t - C.bar0 : undefined);
+  let at = p.at ?? (p.run ? t - C.bar0 : undefined);
   if (p.both != null && p.both < 0.3) {   // 范围攻击特效：上下两个判定圈一起打到
     const a = 1 - p.both / 0.3, my = (LANE.air + LANE.ground) / 2;
     if (who === 'tang') { const gx = x0 + 110, gy = GROUND + p.y - h * 0.5;
@@ -738,7 +739,10 @@ function drawRunner(who, t, st, x0 = RX, h = 300) {
       g.beginPath(); g.arc(JX, ly, 70 + 110 * q, 0, 7); g.stroke(); g.restore();
     }
   }
-  sprite(p.k, x0 + (p.x || 0), GROUND + p.y + bob, h, { sq: p.duck ? 0.32 * p.duck : sq, rot: p.duck ? -0.25 * p.duck : rot, at });
+  // 照官方：出招像定格一样快，人往判定圈方向冲出一小段再回来
+  let lunge = 0;
+  if (!p.run && at != null && /_(a|b|c)$/.test(p.k)) { lunge = 38 * Math.max(0, 1 - at / 0.28); at *= ATK_SPEED; }
+  sprite(p.k, x0 + (p.x || 0) + lunge, GROUND + p.y + bob, h, { sq: p.duck ? 0.32 * p.duck : sq, rot: p.duck ? -0.25 * p.duck : rot, at });
   // 灵体：本体不动时，另一轨的音符由半透明青色分身去打
   const ls = st.lastSpirit, sa = ls ? t - ls.t : 9;
   if (ls && sa < 0.36 && (ls.who === who)) {
