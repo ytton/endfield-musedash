@@ -214,7 +214,8 @@ function stateAt(t) {
         else { st.lastJudge = { t: end, j: 'PERFECT' }; }
       } else if (hits > 0) st.lastJudge = { t: PLAY && n.kind === 'mash' ? Math.min(t, n.lastPress ?? t) : n.t + hits / (n.hits || 8) * (end - n.t), j: n.kind === 'mash' ? 'HIT!' : 'PERFECT' };
     } else if (n.kind === 'spike') {
-      st.score += 100;                                  // 跳过地刺
+      if (n.result === 'miss') { st.combo = 0; st.miss++; st.hp[runner] -= HPLOSS.knock; st.lastJudge = { t: n.t, j: 'MISS' }; st.lastMiss = { t: n.t, n }; }
+      else st.score += 100;                             // 跳过地刺（可玩版要玩家按“上”）
     } else if (n.kind === 'heart') {
       st.hp[runner] = Math.min(250, st.hp[runner] + 40); st.score += 200;
     } else if (n.kind === 'pick') {
@@ -385,6 +386,8 @@ function drawNotes(t, st, sc) {
       if (x < -200 || x > W + 200) continue;
       const k = n.who === 'chen' ? 'it_spike2' : 'it_spike';
       if (!spin(k, x, LANE.ground + 20, 150, -(t * SPEED) / 75)) star(x, LANE.ground + 20, 60, '#7a3cff');
+      if (PLAY && t < n.t && !n.result) { const b = 1 + 0.12 * Math.abs(Math.sin(t * 10)); g.save(); g.translate(x, LANE.ground - 120); g.scale(b, b);
+        text('↑ 跳!', 0, 0, 50, '#ffe14d', '#3a0636', 8); g.restore(); }
       continue;
     }
     if (n.kind === 'heart' || n.kind === 'pick') {
@@ -611,8 +614,9 @@ function runnerPose(who, t, st, sc) {
     return { k: ANIM[hk] ? hk : (who === 'tang' ? 'tang_wave' : 'chen_slash'), y: 0, at: 0.2, trail: true };
   }
   // 地刺：原地跳过去
-  const sp = C.notes.find(n => n.kind === 'spike' && n.who === who && t >= n.t - 0.2 && t < n.t + 0.22);
-  if (sp) { const q = (t - (sp.t - 0.2)) / 0.42; return { k: who + '_run', y: -175 * Math.sin(Math.PI * q), run: true, at: t - C.bar0 }; }
+  const sp = PLAY ? C.notes.find(n => n.kind === 'spike' && n.who === who && n.jumpT != null && t >= n.jumpT && t < n.jumpT + 0.42)
+                  : C.notes.find(n => n.kind === 'spike' && n.who === who && t >= n.t - 0.2 && t < n.t + 0.22);
+  if (sp) { const q = PLAY ? (t - sp.jumpT) / 0.42 : (t - (sp.t - 0.2)) / 0.42; return { k: who + '_run', y: -175 * Math.sin(Math.PI * q), run: true, at: t - C.bar0 }; }
   const ha = t - (st.lastHit.air ?? -9), hg = t - (st.lastHit.ground ?? -9);
   // 空中：像喵斯一样在天上停一会儿（连续空中音符时一直停着），最后 0.14 秒落地
   // 空中也像地面一样三招轮换：a / b / c
@@ -978,7 +982,7 @@ function drawSelect(t) {
   }
   // 底部紫条 + ENTER
   g.fillStyle = '#7a1fff'; g.fillRect(0, 990, W, 90);
-  text('BGM：' + (C.title || 'Gummy Drive') + (C.diffName ? '　' + C.diffName : ''), 40, PLAY ? 1035 : 1048, 32, '#e6d6ff', '#3a0a7a', 4, 'left');
+  text((PLAY ? '◀ ' : '') + 'BGM：' + (C.title || 'Gummy Drive') + (C.diffName ? '　' + C.diffName : ''), 40, PLAY ? 1035 : 1048, 32, '#e6d6ff', '#3a0a7a', 4, 'left');
   const go = t > GO, pulse = go ? 1 + 0.12 * Math.sin((t - GO) * 30) * Math.max(0, 1 - (t - GO) * 2) : 1;
   g.save(); g.translate(1700, 1035); g.scale(pulse, pulse);
   poly([[-200, -60], [200, -60], [180, 50], [-220, 50]], go ? '#ffe14d' : '#2bdcff');
@@ -1143,6 +1147,7 @@ window.drawFrame = function (t) {
   }
   window.__trans = { toCut, fromCut: pv && (pv.id === 'cutscene' || pv.id === 'select') ? clamp(1 - (t - sc.t0) / 0.35, 0, 1) : 0 };
   drawBGT(sc, t);
+  if (PLAY && window.__bgDim > 0) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = `rgba(8,4,24,${window.__bgDim})`; g.fillRect(0, 0, W, H); g.restore(); }
   const fvx = feverAt(t); if (fvx.on) feverLayer(t, t - fvx.f0, fvx.f1 - t);
   if (sc.boss_far) { g.save(); g.globalAlpha = 0.35; sprite('dragon_growl', 1300 + Math.sin(t) * 60, 420, 260, {}); g.restore(); }
   drawBoss(sc, t, st);

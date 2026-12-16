@@ -60,7 +60,7 @@
 
   // ---------- 谱面：清掉剧本里的判定结果，改由玩家决定 ----------
   const JUDGED = n => n.kind === 'tap' || n.kind === 'hold' || (n.kind === 'dodge' && n.parry);
-  const AUTO = n => n.kind === 'pick' || n.kind === 'heart' || n.kind === 'spike' || (n.kind === 'dodge' && !n.parry);
+  const AUTO = n => n.kind === 'pick' || n.kind === 'heart' || (n.kind === 'dodge' && !n.parry);   // 地刺要玩家按“上”跳过
   const whoOf = (n, lane) => n.who === 'both' ? (lane === 'air' ? 'tang' : 'chen') : n.who;
 
   // ---------- 音频 ----------
@@ -69,11 +69,11 @@
   const bus = gain => { const n = AC.createGain(); n.gain.value = gain; n.connect(master); return n; };
   const MUS = bus(0.75), SFXB = bus(0.6), VOX = bus(1.1), SWING = bus(0.25);
   // 音量设置（存在本机）：BGM / 打击音效 / 台词，各 0–150%；BGM 再乘每首歌的响度校正（谱面里的 gain）
-  let VOL = { bgm: 1, sfx: 1, vox: 1 };
+  let VOL = { bgm: 1, sfx: 1, vox: 1, dim: 0.3 };
   try { Object.assign(VOL, JSON.parse(localStorage.getItem('ep2_vol')) || {}); } catch (e) {}
   function applyVol() {
     MUS.gain.value = 0.75 * VOL.bgm * ((typeof C !== 'undefined' && C && C.gain) || 1);
-    SFXB.gain.value = 0.6 * VOL.sfx; SWING.gain.value = 0.25 * VOL.sfx; VOX.gain.value = 1.1 * VOL.vox;
+    SFXB.gain.value = 0.6 * VOL.sfx; SWING.gain.value = 0.25 * VOL.sfx; VOX.gain.value = 1.1 * VOL.vox; window.__bgDim = VOL.dim;
     localStorage.setItem('ep2_vol', JSON.stringify(VOL));
   }
   applyVol();
@@ -215,6 +215,7 @@
   // ---------- 时钟 ----------
   let T0 = null;
   const now = () => T0 == null ? -1 : AC.currentTime - (AC.outputLatency || AC.baseLatency || 0) - T0 - OFFSET;
+  window.__now = now;   // 调试用
 
   function start(FROM) {
     mileFired.clear(); milePend.clear();
@@ -243,6 +244,10 @@
     if (phase !== 'game') return;
     held[lane] = true;
     const t = now();
+    if (lane === 'air') {   // 地刺：落地前 0.35 秒内按“上”就算跳过（不占用这一下的打击）
+      const sp = C.notes.find(n => n.kind === 'spike' && !n.result && t >= n.t - 0.35 && t <= n.t + 0.1);
+      if (sp) { sp.result = 'pass'; sp.jt = sp.t; sp.jumpT = t; }
+    }
     const m = C.notes.find(n => n.kind === 'mash' && t >= n.t - 0.08 && t <= n.t2);
     if (m) { m.presses++; m.lastPress = t; if (!m.result) { m.result = 'perfect'; m.jt = m.t; } hitSfx(whoOf(m, lane), lane); return; }
     let best = null;
@@ -299,6 +304,7 @@
   function autoplay(t) {
     for (const n of C.notes) {
       if (n.t > t + 0.05) break;
+      if (n.kind === 'spike' && !n.result && !n.autoSkip && t >= n.t - 0.15) { if (Math.random() < AUTOPLAY) { press('air'); release('air'); } else n.autoSkip = true; }
       if (n.kind === 'mash' && t >= n.t && t <= n.t2 && t - (n.lastPress ?? -9) > 0.09) press(n.lane === 'air' ? 'air' : 'ground');
       if (JUDGED(n) && !n.result && !n.autoSkip && t >= n.t - 0.012 && t - n.t < WINDOW) {
         if (Math.random() < AUTOPLAY) { press(n.lane); if (n.kind !== 'hold') release(n.lane); } else n.autoSkip = true;
@@ -312,6 +318,11 @@
       if (n.t > t + 0.2) break;
       if (n.result) {
         if (n.kind === 'hold' && n.result !== 'miss' && !n.done && t >= n.t2) { n.done = true; hitSfx(whoOf(n, n.lane), n.lane); }
+        continue;
+      }
+      if (n.kind === 'spike' && t > n.t + 0.1) {   // 没跳：按住空中长按也算在天上
+        if (held.air) { n.result = 'pass'; n.jt = n.t; n.jumpT = n.t - 0.2; }
+        else { n.result = 'miss'; n.miss = 'knock'; n.jt = n.t; onMiss(n, t); }
         continue;
       }
       if (JUDGED(n) && t > n.t + WINDOW) { n.result = 'miss'; n.miss = 'late'; n.jt = n.t + WINDOW; onMiss(n, t); }
@@ -358,6 +369,10 @@
     play(SFX.whoosh, AC.currentTime, SFXB); say(next, c);
   }
   let pendingStart = false;
+  function backFromSelect() {   // 选人 → 回选曲（试听音乐不断）
+    try { selVoice?.stop(); } catch (e) {}
+    pendingStart = false; window.__sel = null; phase = 'songs'; play(SFX.whoosh, AC.currentTime, SWING);
+  }
   function confirmSelect() {
     if (!ASSETS_OK) { if (!pendingStart) { pendingStart = true; play(SFX.pick, AC.currentTime, SFXB); assets.then(() => phase === 'select' && confirmSelect()); } return; }
     const S = window.__sel, c = selClock(), FROM = SEL_T1 - 1.0, d = c - FROM;
@@ -393,7 +408,7 @@
   function restart() {
     for (const s of LIVE) { try { s.stop(); } catch (e) {} } LIVE.clear();
     master.gain.cancelScheduledValues(AC.currentTime); master.gain.value = 1;
-    for (const n of C.notes) { for (const k of ['result', 'miss', 'jt', 'rt', 'hj', 'heldLane', 'done', 'lastPress', 'autoSkip', 'parried']) delete n[k]; n.presses = 0; }
+    for (const n of C.notes) { for (const k of ['result', 'miss', 'jt', 'rt', 'hj', 'heldLane', 'done', 'lastPress', 'autoSkip', 'parried', 'jumpT']) delete n[k]; n.presses = 0; }
     C.voice = C.voice.filter(v => !v.player);
     window.__empty.length = 0; lastTease = -99; held.air = held.ground = false; pendingStart = false; pt.clear();
     for (const sg of SEGS) { sg.v.pause(); sg.v.style.opacity = 0; }
@@ -478,8 +493,9 @@
     }
     if (phase === 'settings') {
       e.preventDefault(); const k = VOL_ROWS[volRow][0];
-      if (c === 'ArrowUp') volRow = (volRow + 2) % 3; else if (c === 'ArrowDown') volRow = (volRow + 1) % 3;
-      else if (c === 'ArrowLeft') setVol(k, VOL[k] - 0.1); else if (c === 'ArrowRight') setVol(k, VOL[k] + 0.1);
+      const nR = VOL_ROWS.length;
+      if (c === 'ArrowUp') volRow = (volRow + nR - 1) % nR; else if (c === 'ArrowDown') volRow = (volRow + 1) % nR;
+      else if (c === 'ArrowLeft') setVol(k, VOL[k] - (k === 'dim' ? 0.05 : 0.1)); else if (c === 'ArrowRight') setVol(k, VOL[k] + (k === 'dim' ? 0.05 : 0.1));
       else if (c === 'Escape' || OK(c) || c === 'KeyV') phase = volBack;
       return;
     }
@@ -501,6 +517,7 @@
       return;
     }
     if (phase === 'select') {
+      if (c === 'Escape' || c === 'Backspace') { e.preventDefault(); backFromSelect(); return; }
       if (c === 'ArrowLeft' || c === 'KeyA') switchChar(-1);
       else if (c === 'ArrowRight' || c === 'KeyD') switchChar(1);
       else if (OK(c) || KEYS[c]) confirmSelect();
@@ -540,8 +557,8 @@
     }
     if (phase === 'settings') {
       if (inR(x, y, VOL_DONE)) { phase = volBack; return; }
-      VOL_ROWS.forEach(([k], i) => { const [bx, by, bw, bh] = VOL_BAR(i);
-        if (y >= by - 10 && y <= by + bh + 10 && x >= bx - 40 && x <= bx + bw + 40) { volRow = i; setVol(k, (x - bx) / bw * 1.5); } });
+      VOL_ROWS.forEach(([k, , mx], i) => { const [bx, by, bw, bh] = VOL_BAR(i);
+        if (y >= by - 10 && y <= by + bh + 10 && x >= bx - 40 && x <= bx + bw + 40) { volRow = i; setVol(k, (x - bx) / bw * mx); } });
       return;
     }
     if (phase === 'keys') {
@@ -551,6 +568,7 @@
       return;
     }
     if (phase === 'select') {
+      if (x < 700 && y > 990) { backFromSelect(); return; }   // 左下 BGM 栏
       if (inR(x, y, GOD_BTN)) toggleGod();
       else if (!TOUCH && inR(x, y, KB_BTN)) openKeys();
       else if (x > 1460 && y > 960) confirmSelect();
@@ -730,29 +748,30 @@
     // 底部紫条：音量设置 / 操作说明 / 开始
     g.fillStyle = '#7a1fff'; g.fillRect(0, 990, W, 90);
     { const [x, y, w, h] = SET_BTN; g.save(); g.fillStyle = 'rgba(20,6,60,.6)'; g.beginPath(); g.roundRect(x, y, w, h, 35); g.fill(); g.restore();
-      text(TOUCH ? '音量设置' : '音量设置（V）', x + w / 2, y + h / 2, 32, '#fff', '#3a0a7a', 4); }
+      text(TOUCH ? '设置' : '设置（V）', x + w / 2, y + h / 2, 32, '#fff', '#3a0a7a', 4); }
     text(TOUCH ? '点两边封面换歌　点星星选难度' : '← / → 选歌　　↑ / ↓ 难度　　' + DIFFS[diffIdx].desc, 900, 1035, 28, '#e6d6ff', '#3a0a7a', 4);
     const pulse = 1 + 0.05 * Math.sin(tt * 5);
     g.save(); g.translate(1700, 1035); g.scale(pulse, pulse);
     poly([[-200, -60], [200, -60], [180, 50], [-220, 50]], '#ffe14d'); text('开始', 0, -5, 70, '#7a1fff', '#fff', 8); g.restore();
   }
-  const VOL_ROWS = [['bgm', '背景音乐 BGM'], ['sfx', '打击音效'], ['vox', '角色台词']];
-  const VOL_BAR = i => [700, 330 + i * 170, 760, 70], VOL_DONE = [760, 870, 400, 110];
+  const VOL_ROWS = [['bgm', '背景音乐 BGM', 1.5], ['sfx', '打击音效', 1.5], ['vox', '角色台词', 1.5], ['dim', '背景变暗', 0.8]];
+  const VOL_BAR = i => [700, 290 + i * 135, 760, 70], VOL_DONE = [760, 870, 400, 110];
   let volRow = 0, volBack = 'songs';
   function openSettings(from) { volBack = from; volRow = 0; phase = 'settings'; }
   function setVol(k, v) {
-    VOL[k] = Math.round(clamp(v, 0, 1.5) * 20) / 20; applyVol();
-    if (k !== 'bgm') play(k === 'sfx' ? SFX.hit_chen_ground : TEASE.tang_wa, AC.currentTime, k === 'sfx' ? SFXB : VOX);
+    const mx = VOL_ROWS.find(r => r[0] === k)[2];
+    VOL[k] = Math.round(clamp(v, 0, mx) * 20) / 20; applyVol();
+    if (k === 'sfx' || k === 'vox') play(k === 'sfx' ? SFX.hit_chen_ground : TEASE.tang_wa, AC.currentTime, k === 'sfx' ? SFXB : VOX);
   }
   function settingsScreen() {
     dim(0.85);
-    text('音量设置', W / 2, 200, 90, '#fff', '#ff3fa8', 10);
-    VOL_ROWS.forEach(([k, name], i) => {
+    text('设置', W / 2, 170, 90, '#fff', '#ff3fa8', 10);
+    VOL_ROWS.forEach(([k, name, mx], i) => {
       const [x, y, w, h] = VOL_BAR(i), on = i === volRow;
       text(name, x - 60, y + 35, 46, on ? '#ffe14d' : '#fff', '#1a0b3d', 6, 'right');
       g.save(); g.fillStyle = 'rgba(40,20,90,.9)'; g.beginPath(); g.roundRect(x, y + 20, w, 30, 15); g.fill();
-      g.fillStyle = on ? '#ff3fa8' : '#8a5cff'; g.beginPath(); g.roundRect(x, y + 20, w * VOL[k] / 1.5, 30, 15); g.fill();
-      g.fillStyle = '#fff'; g.fillRect(x + w / 1.5 - 2, y + 10, 4, 50);   // 100% 刻度
+      g.fillStyle = on ? '#ff3fa8' : '#8a5cff'; g.beginPath(); g.roundRect(x, y + 20, w * VOL[k] / mx, 30, 15); g.fill();
+      if (k !== 'dim') { g.fillStyle = '#fff'; g.fillRect(x + w / mx - 2, y + 10, 4, 50); }   // 100% 刻度
       if (on) { g.lineWidth = 4; g.strokeStyle = '#fff'; g.beginPath(); g.roundRect(x - 8, y + 12, w + 16, 46, 20); g.stroke(); }
       g.restore();
       text(Math.round(VOL[k] * 100) + '%', x + w + 120, y + 35, 46, '#fff', '#1a0b3d', 6);
@@ -776,7 +795,7 @@
   }
   function selectHint(c) {
     g.save(); g.globalAlpha = clamp((c - 1) / 0.5, 0, 1) * (0.75 + 0.25 * Math.sin(c * 4));
-    text(TOUCH ? '点 ◀ ▶ 切换角色　　点 ENTER 开始' : '← / → 切换角色　　Enter 开始', 960, 1035, 34, '#fff', '#3a0a7a', 5); g.restore();
+    text(TOUCH ? '点 ◀ ▶ 切换角色　　点 ENTER 开始' : '← / → 切换角色　　Enter 开始　　Esc 返回选曲', 1000, 1035, 34, '#fff', '#3a0a7a', 5); g.restore();
   }
   function pauseBtn() {
     g.save(); g.globalAlpha = 0.85; g.fillStyle = 'rgba(20,8,50,.55)'; g.beginPath(); g.arc(PB.x, PB.y, PB.r, 0, 7); g.fill();
@@ -792,7 +811,7 @@
     dim(0.62);
     text('暂停', W / 2, 380, 130, '#fff', '#ff3fa8', 14);
     button(BTN_RESUME, TOUCH ? '继续' : '继续（Esc）', '#ff3fa8'); button(BTN_RETRY, TOUCH ? '重新开始' : '重新开始（R）', '#5a3cc8');
-    button(BTN_SONGS, TOUCH ? '返回选曲' : '返回选曲（Q）', '#3a8ac8'); button(BTN_VOL, TOUCH ? '音量设置' : '音量设置（V）', '#4a4a8a');
+    button(BTN_SONGS, TOUCH ? '返回选曲' : '返回选曲（Q）', '#3a8ac8'); button(BTN_VOL, TOUCH ? '设置' : '设置（V）', '#4a4a8a');
     text(GOD ? '无敌模式：开（G 切换）' : '无敌模式：关（G 切换）', W / 2, 1020, 34, GOD ? '#ffe14d' : '#cfc6ff', '#1a0b3d', 5);
   }
   function countdown() {
