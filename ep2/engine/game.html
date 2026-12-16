@@ -644,8 +644,10 @@ function runnerPose(who, t, st, sc) {
   // 上下同时：专门的范围攻击（没有专门动画时先用旋转斩）
   const hb = t - (st.lastBoth ?? -9);
   if (hb < 0.4 && hb <= ha + 0.08 && hb <= hg + 0.08) {
-    const bk = ANIM[who + '_both_a'] ? who + '_both_a' : who + '_spin_a';
-    return { k: bk, y: ANIM[who + '_both_a'] ? 0 : -60 * Math.sin(Math.PI * Math.min(1, hb / 0.4)), at: hb, trail: true };
+    if (ANIM[who + '_both_a']) return { k: who + '_both_a', y: 0, at: hb, both: hb };
+    // 临时：跃到两条轨道中间出空中招，配一道同时盖住上下两个判定圈的特效
+    const up = Math.min(1, hb / 0.08), dn = hb > 0.3 ? (hb - 0.3) / 0.1 : 0;
+    return { k: ANIM[who + '_air_a'] ? who + '_air_a' : who + '_spin_a', y: -110 * up * (1 - dn), at: hb, both: hb, trail: true };
   }
   // 空挥跳跃：上去 0.12 秒、在空中停一下、0.14 秒落地（期间按下会变成下劈）
   const hj = t - (st.lastJump ?? -9);
@@ -683,6 +685,11 @@ function drawRunner(who, t, st, x0 = RX, h = 300) {
   // 影子
   g.save(); g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(x0 + (p.x || 0), GROUND + 4, 90, 16, 0, 0, 7); g.fill(); g.restore();
   const at = p.at ?? (p.run ? t - C.bar0 : undefined);
+  if (p.both != null && p.both < 0.3) {   // 范围攻击特效：上下两个判定圈一起打到
+    const a = 1 - p.both / 0.3, my = (LANE.air + LANE.ground) / 2;
+    if (who === 'tang') { fx('wbeam', JX + 120, LANE.air, 520, { alpha: a, rot: -0.12 }); fx('wbeam', JX + 120, LANE.ground, 520, { alpha: a, rot: 0.12 }); fx('splash', JX + 20, my, 300, { alpha: a * 0.8 }); }
+    else { fx('slash', JX + 10, my, 460, { alpha: a, rot: Math.PI / 2 }); fx('ring', JX + 10, my, 380 * (1 + (1 - a) * 0.4), { alpha: a * 0.7 }); }
+  }
   if (p.dive != null) {   // 下劈：竖向残影 + 落地瞬间一道竖直剑光/弹光
     if (p.dive < 1) for (let k = 3; k >= 1; k--) ghost(p.k, x0, GROUND + p.y - k * 55 * (1 - p.dive), h, { at }, who === 'tang' ? '#5fe0ff' : '#ff5fb5', 0.5 - k * 0.12);
     const ia = (t - (st.lastHit.ground ?? -9)) - 0.1;
