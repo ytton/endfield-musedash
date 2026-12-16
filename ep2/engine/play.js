@@ -119,7 +119,7 @@
     chen_watch: ['tang', 'tang_here', '姑奶奶来了！看我的！'],
     chen_mine: ['tang', 'tang_t_mine', '这家伙交给我！'],
     chen_fever: ['tang', 'tang_t_fever', '来劲咯！姑奶奶要认真了！'],
-    tang_ko: ['chen', 'chen_t_ko', '漂亮！这一下我给满分！'],
+    tang_ko: ['chen', 'chen_t_ko', '漂亮！这下我给满分！'],
     tang_here: ['chen', 'chen_mine', '这家伙交给我！'],
     chen_c250: ['tang', 'tang_dontlose', '小青龙，别给我丢人啊！'],
     tang_sure: ['chen', 'chen_watch', '看好了你！'],
