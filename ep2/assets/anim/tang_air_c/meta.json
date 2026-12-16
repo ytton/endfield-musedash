@@ -1,1 +1,1 @@
-{"fps": 24, "frames": 16, "w": 564, "h": 380, "charFrac": 0.8163884673748103, "footFrac": 0.9908952959028832, "anchorX": 0.3128834355828221, "src": "tang_air_c.mp4", "loop": [18, 34], "once": true, "rate": 1.8, "atlas": {"n": 1, "fw": 451, "fh": 304, "cols": 9, "rows": 13, "pad": 2}}
+{"fps": 12.0, "frames": 8, "w": 564, "h": 380, "charFrac": 0.8163884673748103, "footFrac": 0.9908952959028832, "anchorX": 0.3128834355828221, "src": "tang_air_c.mp4", "loop": [18, 34], "once": true, "rate": 1.8, "atlas": {"n": 1, "fw": 423, "fh": 285, "cols": 9, "rows": 14, "pad": 2}}

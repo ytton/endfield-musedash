@@ -1,1 +1,1 @@
-{"fps": 24, "frames": 42, "w": 609, "h": 380, "charFrac": 0.981021897810219, "footFrac": 0.9912408759124087, "anchorX": 0.3073770491803279, "src": "tang_mash.mp4", "loop": [79, 121], "once": false, "rate": 1.2, "atlas": {"n": 1, "fw": 487, "fh": 304, "cols": 8, "rows": 13, "pad": 2}}
+{"fps": 12.0, "frames": 21, "w": 609, "h": 380, "charFrac": 0.981021897810219, "footFrac": 0.9912408759124087, "anchorX": 0.3073770491803279, "src": "tang_mash.mp4", "loop": [79, 121], "once": false, "rate": 1.2, "atlas": {"n": 1, "fw": 457, "fh": 285, "cols": 8, "rows": 14, "pad": 2}}

@@ -111,6 +111,25 @@
                  { id: 'hard', name: '困难', col: '#ff3f6c', desc: '成片原版谱面：十六分、长按时另一轨也要打' }];
   let songIdx = Math.max(0, SONGS.findIndex(x => x.id === (Q.get('song') || localStorage.getItem('ep2_song'))));
   let diffIdx = Math.max(0, DIFFS.findIndex(x => x.id === (Q.get('diff') || localStorage.getItem('ep2_diff') || 'hard')));
+  let MILE = [];
+  const mileFired = new Set();
+  const busy = (at, dur, skip) => C.voice.some(o => o !== skip && at < o.t + (o.dur || 2) + 0.15 && o.t < at + dur + 0.15);
+  function sayNow(v, at) { const c = { ...v, t: at, player: true }; C.voice.push(c); play(v.buf, T0 + at, VOX); return c; }
+  window.__mile = () => ({ mile: MILE.map(v => [v.file.split('/').pop(), !!v.buf, v.dur]), fired: [...mileFired] });   // 调试用
+  const milePend = new Map();   // N → 达到连击的时刻；等到没人说话的空档再喊
+  function comboVoices(t, combo) {
+    for (const N of [50, 100, 150, 200]) {
+      if (mileFired.has(N)) continue;
+      if (combo < N) { milePend.delete(N); continue; }          // 等空档时断连了：这句作废，下次连到再说
+      if (!milePend.has(N)) milePend.set(N, t);
+      const v = MILE.find(m => m.file.endsWith(`tang_c${N}.wav`));
+      if (!v || !v.buf || t - milePend.get(N) > 8) { mileFired.add(N); continue; }
+      const at = t + 0.15; if (busy(at, v.dur || 2)) continue;
+      mileFired.add(N); const c = sayNow(v, at);
+      if (N === 100) { const r = MILE.find(m => m.file.endsWith('chen_nottyours.wav')), at2 = c.t + 3.8;
+        if (r && r.buf && !busy(at2, r.dur || 2)) sayNow(r, at2); }
+    }
+  }
   let SEL_T1 = 0, SEL_V = {}, SEGS = [], assets = null, songMusic = null;
   // 解码过的歌只留一首（整首解码约 60 MB），选曲试听和正式开打共用
   let songCache = { file: null, buf: null };
@@ -149,10 +168,13 @@
     SEL_T1 = C.scenes[0].t1; SEL_V = {};
     for (const v of C.voice) if (v.t < SEL_T1) SEL_V[v.who] = v;
     C.voice = C.voice.filter(v => v.t >= SEL_T1);
+    // 连击台词（汤汤报 50 / 100 / 150 / 200 连、陈千语回嘴）：剧本里是固定时间，可玩版改成真的连到才喊
+    MILE = C.voice.filter(v => /(tang_c(50|100|150|200)|chen_nottyours)\.wav$/.test(v.file));
+    C.voice = C.voice.filter(v => !MILE.includes(v));
     buildSegs(C.cuts || cfg0); buildWin();
     songMusic = track(songBuf(C.song)).then(m => (music = m));
     if (preview) preview.g.gain.setTargetAtTime(0.6, AC.currentTime, 0.05);   // 响度校正已换成这首，试听音量跟着换算
-    assets = Promise.all([common, songMusic, ...C.voice.concat(Object.values(SEL_V)).map(v => track(getBuf(BASE + v.file).then(b => (v.buf = b))))])
+    assets = Promise.all([common, songMusic, ...C.voice.concat(Object.values(SEL_V), MILE).map(v => track(getBuf(BASE + v.file).then(b => (v.buf = b))))])
       .then(() => { for (const sg of SEGS) sg.aud = csAud[sg.audK]; ASSETS_OK = true; });
   }
   // 后台加载进度 0..1（音频按个数、图片按张数）
@@ -195,6 +217,7 @@
   const now = () => T0 == null ? -1 : AC.currentTime - (AC.outputLatency || AC.baseLatency || 0) - T0 - OFFSET;
 
   function start(FROM) {
+    mileFired.clear(); milePend.clear();
     if (T0 != null) return;
     AC.resume(); phase = 'game';
     T0 = AC.currentTime + 0.4 - FROM;
@@ -425,7 +448,7 @@
         const [x, y, w, h] = KB_SLOT(li, i), wait = waitKey && waitKey[0] === l && waitKey[1] === i;
         g.save(); g.fillStyle = wait ? '#ffe14d' : 'rgba(255,255,255,.12)'; g.beginPath(); g.roundRect(x, y, w, h, 20); g.fill();
         g.lineWidth = 5; g.strokeStyle = col; g.stroke(); g.restore();
-        text(wait ? '按新键…' : keyName(BIND[l][i]), x + w / 2, y + h / 2 + 20, wait ? 44 : 60, wait ? '#7a1fff' : '#fff', '#1a0b3d', 6);
+        text(wait ? '按新键…' : keyName(BIND[l][i]), x + w / 2, y + h / 2, wait ? 44 : 60, wait ? '#7a1fff' : '#fff', '#1a0b3d', 6);
       }
       text(l === 'air' ? '+ ↑' : '+ ↓', 1460, 360 + li * 190 + 80, 52, '#cfc6ff', '#1a0b3d', 6);
     });
@@ -463,7 +486,7 @@
     if (c === 'KeyV' && (phase === 'songs' || phase === 'paused')) { openSettings(phase); return; }
     if (c === 'KeyQ' && phase === 'paused') { toSongs(); return; }
     if ((c === 'Escape' || c === 'KeyQ') && phase === 'failed') { if (performance.now() - failT > FAIL_LOCK) toSongs(); return; }
-    if ((c === 'Escape' || c === 'KeyQ' || OK(c)) && phase === 'game' && now() >= C.dur - 0.01) { toSongs(); return; }
+    if ((c === 'Escape' || c === 'KeyQ' || OK(c)) && phase === 'game' && endReady()) { toSongs(); return; }
     if (c === 'KeyG' && (phase === 'title' || phase === 'select' || phase === 'paused')) { toggleGod(); return; }
     if (c === 'KeyC' && phase === 'select') { openKeys(); return; }
     if (c === 'KeyR' && canRestart()) { e.preventDefault(); if (phase !== 'failed' || performance.now() - failT > FAIL_LOCK) restart(); return; }
@@ -498,6 +521,8 @@
   // 画面坐标（1920×1080）
   const PB = { x: W - 80, y: 70, r: 44 };                       // 暂停按钮
   const FAIL_RETRY = [440, 860, 500, 100], FAIL_SONGS = [980, 860, 500, 100], FAIL_LOCK = 1500;   // 失败后 1.5 秒内不认输入（还在狂按的手别把画面点掉）
+  // 结算页底部按钮在结算开始 3.3 秒后画出来（drawVictory 的 bb），从那时起就能点，不用等整首歌放完
+  const endReady = () => { const t = now(), sc = sceneAt(Math.min(t, C.dur)); return sc.id === 'victory' && t - sc.t0 > 3.4; };
   const END_RETRY = [0, 1020, 340, 60], END_SONGS = [W - 340, 1020, 340, 60];             // 结算页底部「重新开始 / 继续」
   const BTN_RESUME = [660, 500, 600, 100], BTN_RETRY = [660, 620, 600, 100], BTN_SONGS = [660, 740, 600, 100], BTN_VOL = [660, 860, 600, 100];
   const inR = (x, y, [bx, by, bw, bh]) => x >= bx && x <= bx + bw && y >= by && y <= by + bh;
@@ -537,8 +562,8 @@
       else if (inR(x, y, BTN_SONGS)) toSongs(); else if (inR(x, y, BTN_VOL)) openSettings('paused'); return; }
     if (phase === 'failed') { if (performance.now() - failT > FAIL_LOCK) { if (inR(x, y, FAIL_RETRY)) restart(); else if (inR(x, y, FAIL_SONGS)) toSongs(); } return; }
     if (phase !== 'game') return;
-    if (Math.hypot(x - PB.x, y - PB.y) < PB.r + 20) { pauseGame(); return; }
-    if (now() >= C.dur - 0.01) { if (inR(x, y, END_RETRY)) restart(); else if (inR(x, y, END_SONGS)) toSongs(); return; }
+    if (Math.hypot(x - PB.x, y - PB.y) < PB.r + 20 && ['run', 'boss1', 'boss2'].includes(sceneAt(now()).id)) { pauseGame(); return; }
+    if (endReady()) { if (inR(x, y, END_RETRY)) restart(); else if (inR(x, y, END_SONGS)) toSongs(); return; }
     const lane = x < W / 2 ? 'air' : 'ground';
     pt.set(e.pointerId, lane); vbDown[lane] = performance.now(); press(lane);
   });
@@ -559,7 +584,7 @@
       g.save(); g.globalAlpha = on ? 0.75 : 0.38;
       g.fillStyle = on ? col : 'rgba(20,8,50,.6)'; g.beginPath(); g.arc(x, 880, r, 0, 7); g.fill();
       g.lineWidth = 8; g.strokeStyle = col; g.stroke();
-      text(lab, x, 912, 110, '#fff', '#1a0b3d', 8);
+      text(lab, x, 884, 110, '#fff', '#1a0b3d', 8);
       text(lane === 'air' ? '上' : '下', x, 1035, 34, '#fff', '#1a0b3d', 5); g.restore();
     }
   }
@@ -680,12 +705,12 @@
       g.restore();
     }
     const ab = 0.6 + 0.4 * Math.sin(tt * 6);
-    g.save(); g.globalAlpha = ab; text('◀', COV.x - SIDE - 210, COV.y + 25, 80, '#7fd8ff', '#1a0b3d', 7); text('▶', COV.x + SIDE + 210, COV.y + 25, 80, '#7fd8ff', '#1a0b3d', 7); g.restore();
+    g.save(); g.globalAlpha = ab; text('◀', COV.x - SIDE - 210, COV.y + 40, 80, '#7fd8ff', '#1a0b3d', 7); text('▶', COV.x + SIDE + 210, COV.y + 40, 80, '#7fd8ff', '#1a0b3d', 7); g.restore();
     // 顶部：斜切标题 + 曲目序号
     poly([[0, 0], [700, 0], [650, 120], [0, 120]], '#ff3fa8'); poly([[0, 0], [680, 0], [635, 104], [0, 104]], '#ff6fc0');
-    text('选择曲目', 50, 80, 72, '#fff', '#7a0040', 10, 'left'); text('SONG SELECT', 420, 80, 34, '#ffe0f2', '#7a0040', 5, 'left');
+    text('选择曲目', 50, 54, 72, '#fff', '#7a0040', 10, 'left'); text('SONG SELECT', 420, 58, 34, '#ffe0f2', '#7a0040', 5, 'left');
     poly([[1380, 0], [W, 0], [W, 120], [1450, 120]], '#1d6f8a'); poly([[1400, 0], [W, 0], [W, 100], [1460, 100]], '#2bb3c9');
-    text(`${songIdx + 1} / ${SONGS.length}`, 1560, 72, 52, '#fff', '#0b3b49', 7, 'left');
+    text(`${songIdx + 1} / ${SONGS.length}`, 1560, 50, 52, '#fff', '#0b3b49', 7, 'left');
     text(GOD ? '无敌模式 开' : '', 1890, 160, 30, '#ffe14d', '#1a0b3d', 5, 'right');
     // 曲名 + 信息
     text(S.title, W / 2, 700, 62, '#fff', '#3a0636', 10);
@@ -698,36 +723,60 @@
       if (on) { g.fillStyle = 'rgba(255,255,255,.95)'; star(0, 0, r * 1.45, '#fff'); }
       star(0, 0, r * 1.3, on ? D.col : 'rgba(40,20,90,.95)');
       g.lineWidth = 5; g.strokeStyle = D.col; g.beginPath(); g.arc(0, 0, r * 0.72, 0, 7); g.stroke();
-      text(String(S.lv[i]), 0, 18, on ? 64 : 48, '#fff', on ? '#3a0636' : '#1a0b3d', 8);
+      text(String(S.lv[i]), 0, 2, on ? 64 : 48, '#fff', on ? '#3a0636' : '#1a0b3d', 8);
       text(D.name, 0, r * 1.3 + 22, on ? 34 : 28, on ? '#ffe14d' : '#cfc6ff', '#1a0b3d', 5);
       g.restore();
     });
     // 底部紫条：音量设置 / 操作说明 / 开始
     g.fillStyle = '#7a1fff'; g.fillRect(0, 990, W, 90);
     { const [x, y, w, h] = SET_BTN; g.save(); g.fillStyle = 'rgba(20,6,60,.6)'; g.beginPath(); g.roundRect(x, y, w, h, 35); g.fill(); g.restore();
-      text(TOUCH ? '音量设置' : '音量设置（V）', x + w / 2, y + 47, 32, '#fff', '#3a0a7a', 4); }
-    text(TOUCH ? '点两边封面换歌　点星星选难度' : '← / → 选歌　　↑ / ↓ 难度　　' + DIFFS[diffIdx].desc, 900, 1048, 28, '#e6d6ff', '#3a0a7a', 4);
+      text(TOUCH ? '音量设置' : '音量设置（V）', x + w / 2, y + h / 2, 32, '#fff', '#3a0a7a', 4); }
+    text(TOUCH ? '点两边封面换歌　点星星选难度' : '← / → 选歌　　↑ / ↓ 难度　　' + DIFFS[diffIdx].desc, 900, 1035, 28, '#e6d6ff', '#3a0a7a', 4);
     const pulse = 1 + 0.05 * Math.sin(tt * 5);
     g.save(); g.translate(1700, 1035); g.scale(pulse, pulse);
-    poly([[-200, -60], [200, -60], [180, 50], [-220, 50]], '#ffe14d'); text('开始', 0, 22, 70, '#7a1fff', '#fff', 8); g.restore();
+    poly([[-200, -60], [200, -60], [180, 50], [-220, 50]], '#ffe14d'); text('开始', 0, -5, 70, '#7a1fff', '#fff', 8); g.restore();
+  }
+  const VOL_ROWS = [['bgm', '背景音乐 BGM'], ['sfx', '打击音效'], ['vox', '角色台词']];
+  const VOL_BAR = i => [700, 330 + i * 170, 760, 70], VOL_DONE = [760, 870, 400, 110];
+  let volRow = 0, volBack = 'songs';
+  function openSettings(from) { volBack = from; volRow = 0; phase = 'settings'; }
+  function setVol(k, v) {
+    VOL[k] = Math.round(clamp(v, 0, 1.5) * 20) / 20; applyVol();
+    if (k !== 'bgm') play(k === 'sfx' ? SFX.hit_chen_ground : TEASE.tang_wa, AC.currentTime, k === 'sfx' ? SFXB : VOX);
+  }
+  function settingsScreen() {
+    dim(0.85);
+    text('音量设置', W / 2, 200, 90, '#fff', '#ff3fa8', 10);
+    VOL_ROWS.forEach(([k, name], i) => {
+      const [x, y, w, h] = VOL_BAR(i), on = i === volRow;
+      text(name, x - 60, y + 35, 46, on ? '#ffe14d' : '#fff', '#1a0b3d', 6, 'right');
+      g.save(); g.fillStyle = 'rgba(40,20,90,.9)'; g.beginPath(); g.roundRect(x, y + 20, w, 30, 15); g.fill();
+      g.fillStyle = on ? '#ff3fa8' : '#8a5cff'; g.beginPath(); g.roundRect(x, y + 20, w * VOL[k] / 1.5, 30, 15); g.fill();
+      g.fillStyle = '#fff'; g.fillRect(x + w / 1.5 - 2, y + 10, 4, 50);   // 100% 刻度
+      if (on) { g.lineWidth = 4; g.strokeStyle = '#fff'; g.beginPath(); g.roundRect(x - 8, y + 12, w + 16, 46, 20); g.stroke(); }
+      g.restore();
+      text(Math.round(VOL[k] * 100) + '%', x + w + 120, y + 35, 46, '#fff', '#1a0b3d', 6);
+    });
+    button(VOL_DONE, '完成', '#ff3fa8');
+    text(TOUCH ? '点音量条调节' : '↑ / ↓ 选择　　← / → 调节　　Enter / Esc 返回', W / 2, 1040, 34, '#cfc6ff', '#1a0b3d', 5);
   }
   function keysBtn() {
     const [x, y, w, h] = KB_BTN;
     g.save(); g.fillStyle = 'rgba(10,5,40,.55)'; g.beginPath(); g.roundRect(x, y, w, h, 35); g.fill();
     g.lineWidth = 4; g.strokeStyle = '#7f6fd8'; g.stroke(); g.restore();
-    text('按键设置（C）', x + w / 2, y + h / 2 + 12, 32, '#fff', '#1a0b3d', 4);
+    text('按键设置（C）', x + w / 2, y + h / 2, 32, '#fff', '#1a0b3d', 4);
   }
   function godBtn() {
     const [x, y, w, h] = GOD_BTN;
     g.save(); g.fillStyle = GOD ? '#ffe14d' : 'rgba(10,5,40,.55)'; g.beginPath(); g.roundRect(x, y, w, h, 35); g.fill();
     g.lineWidth = 4; g.strokeStyle = GOD ? '#fff' : '#7f6fd8'; g.stroke();
     g.fillStyle = GOD ? '#7a1fff' : '#cfc6ff'; g.beginPath(); g.arc(GOD ? x + w - 35 : x + 35, y + h / 2, 24, 0, 7); g.fill();
-    text(GOD ? '无敌模式 开' : '无敌模式 关', GOD ? x + w / 2 - 22 : x + w / 2 + 22, y + h / 2 + 12, 32, GOD ? '#7a1fff' : '#fff', GOD ? '#fff' : '#1a0b3d', 4);
+    text(GOD ? '无敌模式 开' : '无敌模式 关', GOD ? x + w / 2 - 22 : x + w / 2 + 22, y + h / 2, 32, GOD ? '#7a1fff' : '#fff', GOD ? '#fff' : '#1a0b3d', 4);
     g.restore();
   }
   function selectHint(c) {
     g.save(); g.globalAlpha = clamp((c - 1) / 0.5, 0, 1) * (0.75 + 0.25 * Math.sin(c * 4));
-    text(TOUCH ? '点 ◀ ▶ 切换角色　　点 ENTER 开始' : '← / → 切换角色　　Enter 开始', 960, 1048, 34, '#fff', '#3a0a7a', 5); g.restore();
+    text(TOUCH ? '点 ◀ ▶ 切换角色　　点 ENTER 开始' : '← / → 切换角色　　Enter 开始', 960, 1035, 34, '#fff', '#3a0a7a', 5); g.restore();
   }
   function pauseBtn() {
     g.save(); g.globalAlpha = 0.85; g.fillStyle = 'rgba(20,8,50,.55)'; g.beginPath(); g.arc(PB.x, PB.y, PB.r, 0, 7); g.fill();
@@ -737,7 +786,7 @@
   function dim(a) { g.fillStyle = `rgba(12,5,35,${a})`; g.fillRect(0, 0, W, H); }
   function button([x, y, w, h], label, col) {
     g.save(); g.fillStyle = col; g.beginPath(); g.moveTo(x + 30, y); g.lineTo(x + w, y); g.lineTo(x + w - 30, y + h); g.lineTo(x, y + h); g.closePath(); g.fill();
-    text(label, x + w / 2, y + h / 2 + 18, 54, '#fff', '#2a0a3a', 8); g.restore();
+    text(label, x + w / 2, y + h / 2, 54, '#fff', '#2a0a3a', 8); g.restore();
   }
   function pauseMenu() {
     dim(0.62);
@@ -812,10 +861,11 @@
       const sc = sceneAt(t);
       if (['run', 'boss1', 'boss2'].includes(sc.id)) {
         pauseBtn(); if (TOUCH) vButtons();
-        if (!AUTOPLAY && !GOD) { const st = stateAt(t); if (st.hp.chen <= 0 || st.hp.tang <= 0) fail(t, st); }
+        const st = stateAt(t); comboVoices(t, st.combo);
+        if (!AUTOPLAY && !GOD && (st.hp.chen <= 0 || st.hp.tang <= 0)) fail(t, st);
         if (GOD) text('无敌模式', 120, 178, 28, '#ffe14d', '#1a0b3d', 5);
       }
-      if (t >= C.dur - 0.01 && !TOUCH) text('R 重新开始　　Esc 继续（返回选曲）', W / 2, 1000, 32, '#fff', '#7a0040', 5);
+      if (endReady() && !TOUCH) text('R 重新开始　　Esc 继续（返回选曲）', W / 2, 1000, 32, '#fff', '#7a0040', 5);
     } else if (phase === 'paused' || phase === 'countdown') {
       window.drawFrame(frozenT); g.setTransform(1, 0, 0, 1, 0, 0);
       phase === 'paused' ? pauseMenu() : countdown();

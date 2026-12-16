@@ -965,7 +965,8 @@ function drawSelect(t) {
   g.save(); g.globalAlpha = ab; text('◀', 70, 560, 70, '#7fd8ff', '#1a0b3d', 6); text('▶', 1100, 560, 70, '#7fd8ff', '#1a0b3d', 6); g.restore();
   // 顶部 LEVEL 徽章 + 标题
   poly([[1380, 0], [W, 0], [W, 120], [1450, 120]], '#1d6f8a'); poly([[1400, 0], [W, 0], [W, 100], [1460, 100]], '#2bb3c9');
-  text('LEVEL', 1560, 72, 48, '#fff', '#0b3b49', 7, 'left'); text(String(C.level ?? 10), 1830, 72, 60, '#ffe14d', '#0b3b49', 8, 'right');
+  { const ly = PLAY ? 50 : 72;   // 可玩版：文字按徽章垂直居中（成片保持原样）
+    text('LEVEL', 1560, ly, 48, '#fff', '#0b3b49', 7, 'left'); text(String(C.level ?? 10), 1830, ly, 60, '#ffe14d', '#0b3b49', 8, 'right'); }
   text('选择角色', 60, 90, 64, '#fff', '#1a0b3d', 9, 'left');
   // 台词框（照官方：半透明深色圆角框，逐字出现）
   const v = S ? (S.line && t >= S.line.t && t < S.line.t + S.line.dur + 0.4 ? S.line : null)
@@ -977,11 +978,11 @@ function drawSelect(t) {
   }
   // 底部紫条 + ENTER
   g.fillStyle = '#7a1fff'; g.fillRect(0, 990, W, 90);
-  text('BGM：' + (C.title || 'Gummy Drive') + (C.diffName ? '　' + C.diffName : ''), 40, 1048, 32, '#e6d6ff', '#3a0a7a', 4, 'left');
+  text('BGM：' + (C.title || 'Gummy Drive') + (C.diffName ? '　' + C.diffName : ''), 40, PLAY ? 1035 : 1048, 32, '#e6d6ff', '#3a0a7a', 4, 'left');
   const go = t > GO, pulse = go ? 1 + 0.12 * Math.sin((t - GO) * 30) * Math.max(0, 1 - (t - GO) * 2) : 1;
   g.save(); g.translate(1700, 1035); g.scale(pulse, pulse);
   poly([[-200, -60], [200, -60], [180, 50], [-220, 50]], go ? '#ffe14d' : '#2bdcff');
-  text('ENTER', 0, 18, 64, go ? '#7a1fff' : '#fff', go ? '#fff' : '#3a0a7a', 8); g.restore();
+  text('ENTER', 0, PLAY ? -5 : 18, 64, go ? '#7a1fff' : '#fff', go ? '#fff' : '#3a0a7a', 8); g.restore();
   // 开头从黑淡入；结尾按下 ENTER 后白闪进游戏
   if (t < 0.35) { g.fillStyle = `rgba(0,0,0,${1 - t / 0.35})`; g.fillRect(0, 0, W, H); }
   // 可玩版：选人画面停多久都行，只有按下 ENTER 之后（goT 有值、时钟换成游戏时间）才白闪

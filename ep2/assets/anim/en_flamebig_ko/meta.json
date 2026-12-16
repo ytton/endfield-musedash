@@ -1,1 +1,1 @@
-{"fps": 24, "frames": 89, "w": 555, "h": 380, "charFrac": 0.68, "footFrac": 0.99, "anchorX": 0.353310502283105, "src": "en_flamebig_ko.mp4", "loop": [7, 96], "once": true, "rate": 4.0, "atlas": {"n": 1, "fw": 444, "fh": 304, "cols": 9, "rows": 13, "pad": 2}}
+{"fps": 12.0, "frames": 45, "w": 555, "h": 380, "charFrac": 0.68, "footFrac": 0.99, "anchorX": 0.353310502283105, "src": "en_flamebig_ko.mp4", "loop": [7, 96], "once": true, "rate": 4.0, "atlas": {"n": 1, "fw": 416, "fh": 285, "cols": 9, "rows": 14, "pad": 2}}

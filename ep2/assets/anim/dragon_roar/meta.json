@@ -1,1 +1,1 @@
-{"fps": 24, "frames": 53, "w": 1139, "h": 600, "charFrac": 0.9094017094017094, "footFrac": 0.9897435897435898, "anchorX": 0.4450945094509451, "src": "dragon_roar.mp4", "loop": [7, 60], "once": true, "rate": 1.0, "atlas": {"n": 1, "fw": 668, "fh": 352, "cols": 6, "rows": 11, "pad": 2}}
+{"fps": 12.0, "frames": 27, "w": 1139, "h": 600, "charFrac": 0.9094017094017094, "footFrac": 0.9897435897435898, "anchorX": 0.4450945094509451, "src": "dragon_roar.mp4", "loop": [7, 60], "once": true, "rate": 1.0, "atlas": {"n": 1, "fw": 626, "fh": 330, "cols": 6, "rows": 12, "pad": 2}}
