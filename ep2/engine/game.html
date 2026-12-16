@@ -37,7 +37,7 @@ const GROUND_TOP = 660;   // 统一把地面带顶边对到这里，角色脚底
 const ENEMIES = ['water1','water2','waterfly','orb','bat','brute','flame1','flame2','flamebig'];
 const FX = ['slash','cross','ring','wbullet','splash','wbeam','claw','breath','boom'];
 // H3 绿幕抠出来的循环动画：assets/anim/<名字>/，有就替换同名静态精灵
-const ANIMS = ['chen_run','tang_run','chen_slash_a','chen_thrust_a','chen_spin_a','chen_air_a','chen_down_a',
+const ANIMS = ['chen_run','tang_run','chen_both_a','tang_both_a','chen_slash_a','chen_thrust_a','chen_spin_a','chen_air_a','chen_down_a',
   'tang_shoot_a','tang_cross_a','tang_spin_a','tang_air_a','tang_down_a','nefar_idle','dragon_growl',
   'chen_air_b','chen_air_c','tang_air_b','tang_air_c','chen_mash','tang_mash',
   'nefar_claw','nefar_hurt','nefar_laugh','dragon_breath','dragon_roar',
@@ -647,9 +647,9 @@ function runnerPose(who, t, st, sc) {
   // 上下同时：专门的范围攻击（没有专门动画时先用旋转斩）
   const hb = t - (st.lastBoth ?? -9);
   if (hb < 0.4 && hb <= ha + 0.08 && hb <= hg + 0.08) {
-    if (ANIM[who + '_both_a']) return { k: who + '_both_a', y: 0, at: hb, both: hb };
-    // 临时：跃到两条轨道中间出空中招，配一道同时盖住上下两个判定圈的特效
+    // 跃到两条轨道中间出招，配一道同时盖住上下两个判定圈的特效
     const up = Math.min(1, hb / 0.08), dn = hb > 0.3 ? (hb - 0.3) / 0.1 : 0;
+    if (ANIM[who + '_both_a']) return { k: who + '_both_a', y: -100 * up * (1 - dn), at: hb, both: hb };
     return { k: ANIM[who + '_air_a'] ? who + '_air_a' : who + '_spin_a', y: -110 * up * (1 - dn), at: hb, both: hb, trail: true };
   }
   // 空挥跳跃：上去 0.12 秒、在空中停一下、0.14 秒落地（期间按下会变成下劈）
