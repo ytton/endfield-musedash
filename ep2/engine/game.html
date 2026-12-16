@@ -661,7 +661,8 @@ function runnerPose(who, t, st, sc) {
     // 跃到两条轨道中间出招，配一道同时盖住上下两个判定圈的特效
     const up = Math.min(1, hb / 0.08), dn = hb > 0.3 ? (hb - 0.3) / 0.1 : 0;
     if (who === 'chen' && ANIM.chen_shoryu_a) {   // 升龙斩：0.2 秒从地面冲到空中，停一下再落
-      return { k: 'chen_rise_a', y: 0, at: hb, both: hb };   // 照官方：原地一个从下往上的大幅度挥砍（大月牙），不升空
+      const r = Math.min(1, hb / 0.25);   // 升龙斩：慢动作素材压到 0.35 秒，人随剑势升起一段，0.3 秒后落回
+      return { k: 'chen_shoryu_a', y: -150 * (1 - (1 - r) * (1 - r)) * (1 - dn * dn), at: hb, both: hb };
     }
     if (ANIM[who + '_both_a']) return { k: who + '_both_a', y: 0, at: hb, both: hb };
     return { k: ANIM[who + '_air_a'] ? who + '_air_a' : who + '_spin_a', y: -110 * up * (1 - dn), at: hb, both: hb, trail: true };
