@@ -311,6 +311,12 @@ function burst(x, y, age, seed, color = '#ffe14d') {
   }
   g.restore();
 }
+function tracer(x0, y0, x1, y1, a) {   // 汤汤的子弹：一道一闪而过的白金细线（不喷水）
+  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a; g.lineCap = 'round';
+  g.shadowColor = '#ffd36a'; g.shadowBlur = 18; g.strokeStyle = '#ffe9a8'; g.lineWidth = 9;
+  g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+  g.shadowBlur = 0; g.strokeStyle = '#fff'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.restore();
+}
 function fx(k, x, y, w, opt = {}) {
   const im = IMG['fx_' + k]; if (!im) return;
   const h = opt.h || w * im.height / im.width;
@@ -455,8 +461,8 @@ function hitAway(n, t) {
   const who = n.who === 'both' ? (n.lane === 'air' ? 'tang' : 'chen') : n.who;
   // 攻击特效
   if (who === 'tang') {
-    if (n.lane === 'air') { if (age < 0.14) fx('wbullet', RX + 140 + (JX - RX) * (age / 0.14), y, 260, { alpha: 1 - age / 0.2 }); }
-    else if (age < 0.3) fx('splash', JX, y - 20, 300 * (0.8 + age), { alpha: 1 - age / 0.3 });
+    if (age < 0.08) tracer(RX + 120, y - 6, JX + 10, y, 1 - age / 0.08);
+    if (age < 0.18) fx('cross', JX + 10, y, 210 * (1 + age * 2.5), { alpha: 1 - age / 0.18 });
   } else if (age < 0.2) {
     fx(n.double ? 'cross' : 'slash', JX + 30, y - 10, 280 * (0.9 + age), { alpha: 0.9 * (1 - age / 0.2) });
   }
@@ -694,7 +700,9 @@ function drawRunner(who, t, st, x0 = RX, h = 300) {
   const at = p.at ?? (p.run ? t - C.bar0 : undefined);
   if (p.both != null && p.both < 0.3) {   // 范围攻击特效：上下两个判定圈一起打到
     const a = 1 - p.both / 0.3, my = (LANE.air + LANE.ground) / 2;
-    if (who === 'tang') { fx('wbeam', JX + 120, LANE.air, 520, { alpha: a, rot: -0.12 }); fx('wbeam', JX + 120, LANE.ground, 520, { alpha: a, rot: 0.12 }); fx('splash', JX + 20, my, 300, { alpha: a * 0.8 }); }
+    if (who === 'tang') { const gx = x0 + 110, gy = GROUND + p.y - h * 0.5;
+      if (p.both < 0.09) { tracer(gx, gy, JX + 10, LANE.air, 1 - p.both / 0.09); tracer(gx, gy, JX + 10, LANE.ground, 1 - p.both / 0.09); }
+      fx('cross', JX + 10, LANE.air, 240 * (1.6 - a * 0.6), { alpha: a }); fx('cross', JX + 10, LANE.ground, 240 * (1.6 - a * 0.6), { alpha: a }); }
     else { fx('slash', JX + 10, my, 460, { alpha: a, rot: Math.PI / 2 }); fx('ring', JX + 10, my, 380 * (1 + (1 - a) * 0.4), { alpha: a * 0.7 }); }
   }
   if (p.dive != null) {   // 下劈：竖向残影 + 落地瞬间一道竖直剑光/弹光
@@ -740,7 +748,9 @@ function drawRunner(who, t, st, x0 = RX, h = 300) {
     const y = GROUND + p.y - h * 0.62;
     g.save(); g.shadowColor = '#5fe0ff'; g.shadowBlur = 40;
     const grd = g.createLinearGradient(0, y - 30, 0, y + 30); grd.addColorStop(0, 'rgba(95,224,255,0)'); grd.addColorStop(.5, '#e9fbff'); grd.addColorStop(1, 'rgba(95,224,255,0)');
-    g.restore(); fx('wbeam', x0 + 120 + W / 2, y + Math.sin(t * 50) * 4, W + 200, { h: 200 });
+    g.restore();   // 长按：连射，每 0.07 秒一发
+    const ph = (t % 0.07) / 0.07; if (ph < 0.55) tracer(x0 + 110, y, JX + 10, y + Math.sin(t * 90) * 10, 1 - ph / 0.55);
+    fx('cross', JX + 10, y, 150 + 40 * ph, { alpha: 0.9 - ph * 0.5, rot: ph });
   }
 }
 
