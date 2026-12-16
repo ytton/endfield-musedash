@@ -22,7 +22,8 @@ const GROUND = 705;            // 角色脚底
 const LANE = { air: 410, ground: 615 };   // 判定圈中心
 const CHAIN = 0.45;
 const FIRST_HIT = 0.22;
-const ATK_SPEED = 1.4;          // 攻击动画整体加速（官方出招几乎是定格）         // 第一招（单发地面攻击）的时长            // 连招间隔：同轨敌人相隔这么近才接下一招
+const ATK_SPEED = 1.4;
+const KEY_DT = 0.045;          // 定格出招：每个出招帧停留的时间（再乘 ATK_SPEED 前的值）          // 攻击动画整体加速（官方出招几乎是定格）         // 第一招（单发地面攻击）的时长            // 连招间隔：同轨敌人相隔这么近才接下一招
 const JX = 470;                // 判定线 x
 const RX = 270;                // 跑者 x
 const SPEED = 1150;            // 音符速度 px/s
@@ -119,7 +120,8 @@ function sprite(k, x, footY, h, opt = {}) {
   let im = IMG[k];
   const an = ANIM[k];
   if (an) {   // 动画帧：h 指角色本身高度，按 charFrac 换算整帧高度；脚底按 footFrac 对齐
-    const i = an.once ? clamp(Math.floor((opt.at ?? 0) * an.fps * (an.rate || 1)), 0, an.frames - 1)
+    const i = an.keys && an.once ? an.keys[Math.min(an.keys.length - 1, Math.floor((opt.at ?? 0) / KEY_DT))]   // 定格出招：出招帧一闪，然后定在收招姿势
+            : an.once ? clamp(Math.floor((opt.at ?? 0) * an.fps * (an.rate || 1)), 0, an.frames - 1)
                       : Math.floor(((opt.at ?? NOW) * an.fps * (an.rate || 1)) % an.frames + an.frames) % an.frames;
     im = an.img[i];
     const ref = an.align && ANIM[an.align.ref];
@@ -489,8 +491,8 @@ function hitAway(n, t) {
     if (age < 0.08) draw(age, 1 - age / 0.08, true);       // 打中瞬间刷白
   }
   // 粉白四角星（官方那颗大星）
-  if (age < 0.16) {
-    const q = age / 0.16, R = 150 * (0.6 + 0.6 * ease(Math.min(1, q * 2))) * (1 - q * 0.3);
+  if (age < 0.22) {
+    const q = age / 0.22, R = 180 * (0.6 + 0.6 * ease(Math.min(1, q * 2))) * (1 - q * 0.3);
     g.save(); g.globalAlpha = 1 - q * q;
     spark4(JX + 50, y, R * 1.25, 0.35, who === 'tang' ? '#5fe0ff' : '#ff5fb5');
     spark4(JX + 50, y, R * 0.9, 0.35, '#ffffff');
