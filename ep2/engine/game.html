@@ -80,6 +80,10 @@ function dropAnims(keys) { for (const k of keys) { const m = ANIM[k]; if (!m) co
 window.ANIMS_ALL = ANIMS; window.loadAnims = loadAnims; window.dropAnims = dropAnims; window.ANIM_GROUP = ANIM_GROUP;
 window.ready = (async () => {
   C = await (await fetch('chart.json')).json();
+  if (!PLAY && new URLSearchParams(location.search).get('first') === 'tang') {   // 渲染“汤汤先上”版本的画面（做过场首帧用）
+    const S = w => w === 'chen' ? 'tang' : w === 'tang' ? 'chen' : w;
+    C.notes.forEach(n => n.who = S(n.who)); C.scenes.forEach(s => { if (s.runner) { s.runner = S(s.runner); s.spirit = S(s.spirit); } });
+  }
   await Promise.all([
     ...SPR.map(async k => IMG[k] = await load('../assets/md_sprites/' + k + '.png')),
     ...BGS.map(async k => IMG[k] = await load('../assets/bg/' + k + '.png')),
@@ -114,7 +118,16 @@ function sprite(k, x, footY, h, opt = {}) {
   if (an) {   // 动画帧：h 指角色本身高度，按 charFrac 换算整帧高度；脚底按 footFrac 对齐
     const i = an.once ? clamp(Math.floor((opt.at ?? 0) * an.fps * (an.rate || 1)), 0, an.frames - 1)
                       : Math.floor(((opt.at ?? NOW) * an.fps * (an.rate || 1)) % an.frames + an.frames) % an.frames;
-    im = an.img[i]; const hh = h / an.charFrac; const ww = im.width * hh / im.height;
+    im = an.img[i];
+    const ref = an.align && ANIM[an.align.ref];
+    if (ref) {   // 同一角色的几段动画取景不同：按第一帧对齐到参考动画（待机）的画框，换招时不跳
+      const rh = h / ref.charFrac, rw = rh * ref.w / ref.h, A = an.align, fh = rh * A.scale, fw = fh * im.width / im.height;
+      g.save(); g.translate(x, footY + rh * (1 - ref.footFrac));
+      if (opt.flip) g.scale(-1, 1);
+      g.globalAlpha = opt.alpha ?? 1;
+      dimg(im, -rw * (ref.anchorX ?? 0.5) + A.ax * rh, -rh + A.ay * rh, fw, fh); g.restore(); return;
+    }
+    const hh = h / an.charFrac; const ww = im.width * hh / im.height;
     g.save(); g.translate(x, footY + hh * (1 - an.footFrac));
     if (opt.rot) g.rotate(opt.rot * 0.4);
     if (opt.flip) g.scale(-1, 1);
@@ -193,8 +206,9 @@ function stateAt(t) {
     gIdx: 0, aIdx: 0, gDown: false, lastSpirit: null };
   const HPLOSS = { late: 30, knock: 45, jam: 45, soaked: 50, sit: 105 };
   let nefarHits = 0, dragonHits = 0;
-  const nefarTotal = C.notes.filter(n => ['chen'].includes(n.who) && n.t > C.scenes[3].t0).length + 24;
-  const dragonTotal = C.notes.filter(n => n.who !== 'chen' && n.t > C.scenes[6].t0).length + 40;
+  const R1 = C.scenes[3].runner || 'chen';   // 打聂菲斯的人（可玩版可以选汤汤先上）
+  const nefarTotal = C.notes.filter(n => n.who === R1 && n.t > C.scenes[3].t0).length + 24;
+  const dragonTotal = C.notes.filter(n => n.who !== R1 && n.t > C.scenes[6].t0).length + 40;
   st.great = 0;
   for (const n of C.notes) {
     if (n.t > t + (PLAY ? 0.2 : 0)) break;
@@ -238,8 +252,8 @@ function stateAt(t) {
           else st.aIdx++;
           st.lastHit[n.lane] = nt;
         }
-        if (n.who === 'chen' && n.t > C.scenes[3].t0) nefarHits++;
-        if (n.who !== 'chen' && n.t > C.scenes[6].t0) dragonHits++;
+        if (n.who === R1 && n.t > C.scenes[3].t0) nefarHits++;
+        if (n.who !== R1 && n.t > C.scenes[6].t0) dragonHits++;
       }
     }
     st.maxCombo = Math.max(st.maxCombo, st.combo);
@@ -339,7 +353,7 @@ function drawNotes(t, st, sc) {
           g.shadowColor = '#ff2fa0'; g.shadowBlur = 50;
           const grd = g.createLinearGradient(0, LANE.air - 60, 0, LANE.air + 60);
           grd.addColorStop(0, 'rgba(255,80,190,0)'); grd.addColorStop(0.5, '#ffe3f6'); grd.addColorStop(1, 'rgba(255,80,190,0)');
-          const mx = 1330, L = (mx + 100) * Math.min(1, p * 3);
+          const mx = BOSS_HAND.dragon[0] + 40, L = (mx + 100) * Math.min(1, p * 3);
           g.shadowBlur = 0; fx('breath', mx - L / 2, LANE.air, L, { h: 230 });
         } else if (n.parry) {
           const parried = PLAY ? (n.result && n.result !== 'miss' && t >= JT(n)) : t >= n.t;
@@ -472,7 +486,7 @@ function hitAway(n, t) {
 
 
 // ---------- Boss 扔怪：只有一部分音符是 Boss 扔出来的，其余照常从右边进场（照官方） ----------
-const BOSS_HAND = { nefar: [1480, 450], dragon: [1210, 620] };   // 出手点（手 / 龙嘴）
+const BOSS_HAND = { nefar: [1480, 450], dragon: [1414, 644] };   // 巨龙缩小右移后龙嘴也右移，吐出的音符多留反应时间   // 出手点（手 / 龙嘴）
 function bossLaunch(b) { return BOSS_HAND[b][0]; }
 function thrownList(sc) {
   if (sc.__thrown) return sc.__thrown;
@@ -632,6 +646,10 @@ function runnerPose(who, t, st, sc) {
   const combo = (who === 'tang' ? ['_shoot_a', '_cross_a', '_spin_a'] : ['_slash_a', '_thrust_a', '_spin_a']).map(x => who + x).filter(k => ANIM[k]);
   const gk = st.gDown && ANIM[who + '_down_a'] ? who + '_down_a' : combo.length ? combo[st.gIdx % combo.length] : null;
   const GH = gk ? 0.32 : 0.18;
+  if (hg < GH && gk && gk.endsWith('_down_a')) {   // 空中 → 地面：0.1 秒从空中劈/射下来（像喵斯那样快速下劈），落地出招
+    const q = Math.min(1, hg / 0.1);
+    return { k: gk, y: -205 * (1 - q * q), at: hg + 0.12, dive: q, x: 0 };
+  }
   if (hg < GH) return gk ? { k: gk, y: 0, at: hg } : { k: who === 'tang' ? 'tang_wave' : 'chen_slash', y: 0 };
   return { k: who + '_run', y: 0, run: true };
 }
@@ -646,6 +664,15 @@ function drawRunner(who, t, st, x0 = RX, h = 300) {
   // 影子
   g.save(); g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(x0 + (p.x || 0), GROUND + 4, 90, 16, 0, 0, 7); g.fill(); g.restore();
   const at = p.at ?? (p.run ? t - C.bar0 : undefined);
+  if (p.dive != null) {   // 下劈：竖向残影 + 落地瞬间一道竖直剑光/弹光
+    if (p.dive < 1) for (let k = 3; k >= 1; k--) ghost(p.k, x0, GROUND + p.y - k * 55 * (1 - p.dive), h, { at }, who === 'tang' ? '#5fe0ff' : '#ff5fb5', 0.5 - k * 0.12);
+    const ia = (t - (st.lastHit.ground ?? -9)) - 0.1;
+    if (ia >= 0 && ia < 0.22) { const a = 1 - ia / 0.22; g.save(); g.globalAlpha = a; g.globalCompositeOperation = 'lighter';
+      const gx = JX + 10, grd = g.createLinearGradient(gx, LANE.air - 40, gx, GROUND);
+      grd.addColorStop(0, 'rgba(255,255,255,0)'); grd.addColorStop(1, who === 'tang' ? '#9ff0ff' : '#ffd0ec');
+      g.fillStyle = grd; g.fillRect(gx - 14 * a - 4, LANE.air - 40, 28 * a + 8, GROUND - LANE.air + 40);
+      g.beginPath(); g.ellipse(gx, GROUND - 4, 150 * (1 - a * 0.5), 22 * a + 4, 0, 0, 7); g.fill(); g.restore(); }
+  }
   if (p.trail) for (let k = 3; k >= 1; k--) ghost(p.k, x0 + (p.x || 0) - k * 46, GROUND + p.y, h, { at }, '#9a6bff', 0.42 - k * 0.1);
   if (st.feverOn) {   // FEVER：身后两层金色/彩虹残影 + 脚下光
     const hue = (t * 240) % 360;
@@ -718,8 +745,8 @@ function drawBoss(sc, t, st) {
     const enter = ease((t - sc.t0) / 0.8);
     const x = 1560 + (1 - enter) * 500;
     let k = 'nefar_idle', at;
-    const recentHit = C.notes.some(n => n.who === 'chen' && n.result !== 'miss' && t - n.t >= 0 && t - n.t < 0.12 && n.t > sc.t0);
-    const claw = C.notes.find(n => n.kind === 'dodge' && n.who === 'chen' && t >= n.t - n.warn && t < n.t + 0.5);
+    const recentHit = C.notes.some(n => n.who === sc.runner && n.result !== 'miss' && t - n.t >= 0 && t - n.t < 0.12 && n.t > sc.t0);
+    const claw = C.notes.find(n => n.kind === 'dodge' && n.who === sc.runner && t >= n.t - n.warn && t < n.t + 0.5);
     const mash = C.notes.find(n => n.enemy === 'boss');
     if (t < C.bar0) k = 'nefar_laugh';
     // 扔出敌人的那一下也挥一爪：出手时刻 = 音符飞到判定点前 (1470-JX)/SPEED 秒
@@ -734,7 +761,7 @@ function drawBoss(sc, t, st) {
     sprite(k, x + (recentHit ? 10 : 0), GROUND, 400, { glow, flip: false, at });
   } else if (sc.boss === 'dragon') {
     const enter = ease((t - sc.t0) / 1.0);
-    const x = 1560 + (1 - enter) * 600;
+    const x = 1690 + (1 - enter) * 600;   // 原来 1560 / 520 高，太大太近
     let k = 'dragon_growl', at;
     const br = C.notes.find(n => n.enemy === 'breath' && t >= n.t - n.warn && t < n.t + 0.5);
     if (t - sc.t0 < 2.2) { k = 'dragon_roar'; at = t - sc.t0; }
@@ -742,9 +769,9 @@ function drawBoss(sc, t, st) {
     if (sp && ANIM.dragon_spit) { k = 'dragon_spit'; at = hitAt(k, sp.lt); }
     if (br) { k = 'dragon_breath'; at = hitAt(k, br.t); }
     const duo = sc.duo_from && t >= sc.duo_from;
-    const hurt = C.notes.some(n => n.who !== 'chen' && n.result !== 'miss' && t - n.t >= 0 && t - n.t < 0.1 && n.t > sc.t0);
+    const hurt = C.notes.some(n => n.who !== (C.scenes[3].runner || 'chen') && n.result !== 'miss' && t - n.t >= 0 && t - n.t < 0.1 && n.t > sc.t0);
     const bob = ANIM[k] ? 0 : Math.sin(t * 2) * 8;
-    sprite(k, x + (hurt ? 12 : 0) + bob, GROUND + 30, duo ? 480 : 520, { at });
+    sprite(k, x + (hurt ? 12 : 0) + bob, GROUND + 22, duo ? 400 : 410, { at });
   }
 }
 

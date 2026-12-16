@@ -84,15 +84,15 @@
   let loaded = 0, total = 0;
   const track = p => { total++; return p.then(x => { loaded++; return x; }); };
   const SFX_NAMES = ['hit_chen_air', 'hit_chen_ground', 'hit_tang_air', 'hit_tang_ground', 'miss', 'pick', 'heart', 'whoosh'];
-  const TEASE_FILES = ['chen_ouch', 'tang_slow', 'tang_wa', 'chen_blown', 'tang_jam', 'chen_jam', 'chen_soaked', 'chen_sit', 'tang_again'];
+  const TEASE_FILES = ['chen_ouch', 'tang_slow', 'tang_wa', 'chen_blown', 'tang_jam', 'chen_jam', 'chen_soaked', 'chen_sit', 'tang_again', 'chen_again'];
   const cfg0 = await (await fetch(BASE + 'video/cutscene/cuts.json')).json().catch(() => ({}));
   let music = null, SFX = {}, TEASE = {}, csAud = [null, null, null], ASSETS_OK = false;
   // 公共资源（和选哪首歌无关）：打击音效、吐槽台词、过场音频、开局动画（base / select），进标题就开始在后台下
   const imgL0 = window.__load.done, imgT0 = window.__load.total;
   const common = Promise.all([
     Promise.all(SFX_NAMES.map(k => track(getBuf(BASE + 'audio/sfx/' + k + '.wav')))),
-    Promise.all(TEASE_FILES.map(k => track(getBuf(BASE + 'audio/voice_lines/' + k + '.wav')))),
-    Promise.all(['cs1_pre', 'cs1', 'cs2'].map(k => track(getBuf(BASE + 'video/cutscene/' + k + '.wav')).catch(() => null))),
+    Promise.all(TEASE_FILES.map(k => track(getBuf(BASE + 'audio/voice_lines/' + k + '.wav')).catch(() => null))),
+    Promise.all(['cs1_pre', 'cs1', 'cs2', 'cs1_pre_t', 'cs1_t'].map(k => track(getBuf(BASE + 'video/cutscene/' + k + '.wav')).catch(() => null))),
     window.loadAnims(window.ANIMS_ALL.filter(k => window.ANIM_GROUP(k) === 'select')).then(() =>
       window.loadAnims(window.ANIMS_ALL.filter(k => window.ANIM_GROUP(k) === 'base'))),
   ]).then(([sfxArr, teaseArr, cs]) => {
@@ -112,22 +112,60 @@
   let songIdx = Math.max(0, SONGS.findIndex(x => x.id === (Q.get('song') || localStorage.getItem('ep2_song'))));
   let diffIdx = Math.max(0, DIFFS.findIndex(x => x.id === (Q.get('diff') || localStorage.getItem('ep2_diff') || 'hard')));
   let MILE = [];
+  // ---------- 出场顺序（选人画面按 Enter 时显示的角色先上） ----------
+  // 汤汤先上：剧本台词按原时间换成对调后的版本；连击台词由当时的“灵体”搭档来喊
+  const SWAPV = {   // 原台词文件 → 汤汤先上时换成谁说什么
+    tang_dontlose: ['chen', 'chen_t_dontfall', '大当家，可别一上来就摔跤哦！'],
+    chen_watch: ['tang', 'tang_here', '姑奶奶来了！看我的！'],
+    chen_mine: ['tang', 'tang_t_mine', '这家伙交给我！'],
+    chen_fever: ['tang', 'tang_t_fever', '来劲咯！姑奶奶要认真了！'],
+    tang_ko: ['chen', 'chen_t_ko', '漂亮！这一下我给满分！'],
+    tang_here: ['chen', 'chen_mine', '这家伙交给我！'],
+    chen_c250: ['tang', 'tang_dontlose', '小青龙，别给我丢人啊！'],
+    tang_sure: ['chen', 'chen_watch', '看好了你！'],
+    tang_dragon: ['chen', 'chen_t_dragon', '这么大一只……正好让我练练剑！'],
+    chen_charge: ['tang', 'tang_t_charge', '这才像话！冲啊小青龙！'],
+  };
+  const MILE_DEF = {   // 喊连击的人 → [文件, 台词]；100 连后被夸的人回一句
+    tang: { 50: ['tang_c50', '哟，五十连，还凑合吧。'], 100: ['tang_c100', '一百连？行啊你，没白跟姑奶奶混！'], 150: ['tang_c150', '一百五！算你厉害，行了吧。'], 200: ['tang_c200', '两百连！小青龙今天吃错药啦？'], reply: ['chen', 'chen_nottyours', '谁跟你混了！'] },
+    chen: { 50: ['chen_t50', '哟，五十连，大当家还挺稳嘛。'], 100: ['chen_t100', '一百连！大当家今天状态不错嘛～'], 150: ['chen_t150', '一百五！行吧行吧，算你厉害。'], 200: ['chen_t200', '两百连？大当家今天偷吃蜜饼了吧？'], reply: ['tang', 'tang_t_sure', '那是！'] },
+  };
+  const VBUF = {};   // 台词文件名 → AudioBuffer
+  const vline = f => VBUF[f] || null;
+  const SWAP = w => w === 'chen' ? 'tang' : w === 'tang' ? 'chen' : w;
+  let ORIG = null, FIRST = 'chen';
+  // 汤汤先上要的素材（新过场 + 新台词）都在才开放；否则照原顺序
+  const orderReady = () => !!(csAud[3] && csAud[4]) && Object.values(SWAPV).map(r => r[1]).concat([50, 100, 150, 200].map(N => MILE_DEF.chen[N][0]), MILE_DEF.chen.reply[1]).every(f => VBUF[f]);
+  function applyOrder(first) {
+    if (!ORIG) return; if (first === 'tang' && !orderReady()) first = 'chen';
+    FIRST = first; const sw = first === 'tang';
+    C.notes.forEach((n, i) => { n.who = sw ? SWAP(ORIG.who[i]) : ORIG.who[i]; });
+    C.scenes.forEach((sc, i) => { const o = ORIG.scenes[i]; if (o.runner) { sc.runner = sw ? SWAP(o.runner) : o.runner; sc.spirit = sw ? SWAP(o.spirit) : o.spirit; } });
+    C.voice = ORIG.voice.map(v => {
+      const k = v.file.split('/').pop().replace(/\.(wav|mp3)$/, ''), r = sw && SWAPV[k];
+      if (!r) return { ...v };
+      const b = vline(r[1]); return { ...v, who: r[0], file: 'audio/voice_lines/' + r[1] + '.wav', text: r[2], buf: b, dur: b ? b.duration + 0.1 : v.dur };
+    });
+    buildSegs(C.cuts || cfg0); for (const sg of SEGS) sg.aud = csAud[sg.audK];
+  }
+  window.__order = () => FIRST;
   const mileFired = new Set();
   const busy = (at, dur, skip) => C.voice.some(o => o !== skip && at < o.t + (o.dur || 2) + 0.15 && o.t < at + dur + 0.15);
   function sayNow(v, at) { const c = { ...v, t: at, player: true }; C.voice.push(c); play(v.buf, T0 + at, VOX); return c; }
-  window.__mile = () => ({ mile: MILE.map(v => [v.file.split('/').pop(), !!v.buf, v.dur]), fired: [...mileFired] });   // 调试用
+  window.__mile = () => ({ fired: [...mileFired] });   // 调试用
   const milePend = new Map();   // N → 达到连击的时刻；等到没人说话的空档再喊
   function comboVoices(t, combo) {
     for (const N of [50, 100, 150, 200]) {
       if (mileFired.has(N)) continue;
       if (combo < N) { milePend.delete(N); continue; }          // 等空档时断连了：这句作废，下次连到再说
       if (!milePend.has(N)) milePend.set(N, t);
-      const v = MILE.find(m => m.file.endsWith(`tang_c${N}.wav`));
-      if (!v || !v.buf || t - milePend.get(N) > 8) { mileFired.add(N); continue; }
+      const sp = (sceneAt(t).spirit) || 'tang', D = MILE_DEF[sp], b = vline(D[N][0]);
+      const v = b && { t: 0, who: sp, text: D[N][1], buf: b, dur: b.duration + 0.1, file: D[N][0] };
+      if (!v || t - milePend.get(N) > 8) { mileFired.add(N); continue; }
       const at = t + 0.15; if (busy(at, v.dur || 2)) continue;
       mileFired.add(N); const c = sayNow(v, at);
-      if (N === 100) { const r = MILE.find(m => m.file.endsWith('chen_nottyours.wav')), at2 = c.t + 3.8;
-        if (r && r.buf && !busy(at2, r.dur || 2)) sayNow(r, at2); }
+      if (N === 100) { const [rw, rf, rs] = D.reply, rb = vline(rf), at2 = c.t + v.dur + 0.6;
+        if (rb && !busy(at2, rb.duration, null)) sayNow({ t: 0, who: rw, text: rs, buf: rb, dur: rb.duration + 0.1 }, at2); }
     }
   }
   let SEL_T1 = 0, SEL_V = {}, SEGS = [], assets = null, songMusic = null;
@@ -171,11 +209,14 @@
     // 连击台词（汤汤报 50 / 100 / 150 / 200 连、陈千语回嘴）：剧本里是固定时间，可玩版改成真的连到才喊
     MILE = C.voice.filter(v => /(tang_c(50|100|150|200)|chen_nottyours)\.wav$/.test(v.file));
     C.voice = C.voice.filter(v => !MILE.includes(v));
+    ORIG = { who: C.notes.map(n => n.who), scenes: C.scenes.map(sc => ({ runner: sc.runner, spirit: sc.spirit })), voice: C.voice.map(v => ({ ...v })) }; FIRST = 'chen';
     buildSegs(C.cuts || cfg0); buildWin();
     songMusic = track(songBuf(C.song)).then(m => (music = m));
     if (preview) preview.g.gain.setTargetAtTime(0.6, AC.currentTime, 0.05);   // 响度校正已换成这首，试听音量跟着换算
-    assets = Promise.all([common, songMusic, ...C.voice.concat(Object.values(SEL_V), MILE).map(v => track(getBuf(BASE + v.file).then(b => (v.buf = b))))])
-      .then(() => { for (const sg of SEGS) sg.aud = csAud[sg.audK]; ASSETS_OK = true; });
+    const extra = [...new Set([...Object.values(SWAPV).map(r => r[1]), ...Object.values(MILE_DEF).flatMap(D => [50, 100, 150, 200].map(N => D[N][0]).concat(D.reply[1]))])].filter(f => !VBUF[f]);
+    assets = Promise.all([common, songMusic, ...C.voice.concat(Object.values(SEL_V)).map(v => track(getBuf(BASE + v.file).then(b => (v.buf = b)))),
+      ...extra.map(f => track(getBuf(BASE + 'audio/voice_lines/' + f + '.wav').then(b => (VBUF[f] = b)).catch(() => null)))])
+      .then(() => { for (const v of ORIG.voice) { const o = C.voice.find(x => x.t === v.t && x.file === v.file); if (o) v.buf = o.buf; } for (const sg of SEGS) sg.aud = csAud[sg.audK]; ASSETS_OK = true; });
   }
   // 后台加载进度 0..1（音频按个数、图片按张数）
   const assetProg = () => { const L = window.__load, it = L.total - imgT0, id = L.done - imgL0;
@@ -193,8 +234,9 @@
     for (const sg of SEGS) sg.v.remove(); SEGS = [];
     C.scenes.filter(s => s.id === 'cutscene').forEach((s, k) => {
     const c = cfg[String(k + 1)] || {}; let start = s.t0;
-    if (c.pre) { SEGS.push({ v: mkVideo(c.pre), t0: c.pre_t0, t1: c.pre_t0 + c.pre_len, src: 0, fi: 0, fo: 0, audK: 0, ain: 0 }); start = c.pre_t0 + c.pre_len; }
-    SEGS.push({ v: mkVideo(`cs${k + 1}.mp4`), t0: start, t1: s.t1, src: c.in || 0, fi: 0.3, fo: 0.3, audK: k === 0 ? 1 : 2, ain: c.in || 0 });
+    const T = FIRST === 'tang' && k === 0 && csAud[4];   // 汤汤先上：第一段过场换成“汤汤被掀飞、陈千语顶上”
+    if (c.pre) { SEGS.push({ v: mkVideo(T ? c.pre.replace('.mp4', '_t.mp4') : c.pre), t0: c.pre_t0, t1: c.pre_t0 + c.pre_len, src: 0, fi: 0, fo: 0, audK: T ? 3 : 0, ain: 0 }); start = c.pre_t0 + c.pre_len; }
+    SEGS.push({ v: mkVideo(T ? 'cs1_t.mp4' : `cs${k + 1}.mp4`), t0: start, t1: s.t1, src: c.in || 0, fi: 0.3, fo: 0.3, audK: T ? 4 : k === 0 ? 1 : 2, ain: c.in || 0 });
     });
   }
   const syncVideos = t => {
@@ -285,14 +327,20 @@
            [['tang_jam', 'tang', '卡壳了！', 0], ['chen_jam', 'chen', '卡壳了？还嘴硬！', 0.9]],
            [['chen_soaked', 'chen', '噗——落汤鸡大当家！', 0.2]],
            [['chen_sit', 'chen', '哎呀，摔了个屁股墩儿？', 0.2], ['tang_again', 'tang', '哼！再来！', 2.2]]],
+    tangT: [[['tang_wa', 'tang', '呜哇——！', 0], ['chen_sit', 'chen', '哎呀，摔了个屁股墩儿？', 1.1]],
+            [['tang_jam', 'tang', '卡壳了！', 0], ['chen_jam', 'chen', '卡壳了？还嘴硬！', 0.9]],
+            [['chen_sit', 'chen', '哎呀，摔了个屁股墩儿？', 0.2], ['tang_again', 'tang', '哼！再来！', 2.2]]],
+    chenT: [[['tang_slow', 'tang', '慢半拍啦，小青龙！', 0.2], ['chen_again', 'chen', '哼！再来！', 2.0]]],
   };
   function onMiss(n, t) {
     play(SFX.miss, AC.currentTime, SFXB);
     const who = whoOf(n, n.lane), sc = sceneAt(t);
     if (t - lastTease < 8 || !['run', 'boss1', 'boss2'].includes(sc.id)) return;
     if (C.voice.some(v => !v.player && v.t > t - 1 && v.t < t + 4)) return;
+    const dragonish = sc.boss === 'dragon' || sc.boss_far;
+    const set = who === 'chen' ? TEASES.chen.concat(FIRST === 'tang' ? TEASES.chenT : []) : dragonish ? TEASES.tang : TEASES.tangT, pick = set[Math.floor(Math.random() * set.length)];
+    if (pick.some(([f]) => !TEASE[f])) return;
     lastTease = t;
-    const set = TEASES[who === 'chen' ? 'chen' : 'tang'], pick = set[Math.floor(Math.random() * set.length)];
     for (const [f, w, s, dt] of pick) {
       const v = { t: t + 0.05 + dt, who: w, text: s, dur: TEASE[f].duration + 0.25, player: true };
       C.voice.push(v); play(TEASE[f], T0 + v.t, VOX);
@@ -380,6 +428,7 @@
     S.swT -= d; S.prevT0 -= d; if (S.line) S.line.t -= d; S.goT = FROM; S.clock = null;
     if (preview) { preview.g.gain.setTargetAtTime(0, AC.currentTime, 0.12); preview.stop(AC.currentTime + 0.6); }
     play(SFX.pick, AC.currentTime, SFXB);
+    applyOrder(S.cur);
     start(FROM);
   }
 
@@ -479,7 +528,7 @@
     try { const p = rq && rq.call(el, { navigationUI: 'hide' }); p && p.then && p.then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); } catch (e) {}
   }
   function begin() { goFullscreen(); AC.resume();
-    if (FROM_Q || Q.get('song')) { prepareSong().then(() => FROM_Q ? (phase = 'wait', assets.then(() => start(FROM_Q))) : enterSelect()); phase = 'wait'; }
+    if (FROM_Q || Q.get('song')) { prepareSong().then(() => FROM_Q ? (phase = 'wait', assets.then(() => { if (Q.get('first')) applyOrder(Q.get('first')); start(FROM_Q); })) : enterSelect()); phase = 'wait'; }
     else phase = 'songs'; }
   async function confirmSong() { phase = 'wait'; play(SFX.pick, AC.currentTime, SFXB); await prepareSong(); enterSelect(); }
   addEventListener('keydown', e => {
@@ -796,6 +845,8 @@
   function selectHint(c) {
     g.save(); g.globalAlpha = clamp((c - 1) / 0.5, 0, 1) * (0.75 + 0.25 * Math.sin(c * 4));
     text(TOUCH ? '点 ◀ ▶ 切换角色　　点 ENTER 开始' : '← / → 切换角色　　Enter 开始　　Esc 返回选曲', 1000, 1035, 34, '#fff', '#3a0a7a', 5); g.restore();
+    const S = window.__sel; if (S && S.goT == null && orderReady()) { const nm = S.cur === 'tang' ? '汤汤' : '陈千语', pt = S.cur === 'tang' ? '陈千语' : '汤汤';
+      g.save(); g.globalAlpha = clamp((c - 0.6) / 0.4, 0, 1); text(`${nm} 先上场 · ${pt} 后半场接力`, 1500, 905, 40, '#ffe14d', '#3a0a7a', 7); g.restore(); }
   }
   function pauseBtn() {
     g.save(); g.globalAlpha = 0.85; g.fillStyle = 'rgba(20,8,50,.55)'; g.beginPath(); g.arc(PB.x, PB.y, PB.r, 0, 7); g.fill();
