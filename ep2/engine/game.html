@@ -37,7 +37,7 @@ const GROUND_TOP = 660;   // 统一把地面带顶边对到这里，角色脚底
 const ENEMIES = ['water1','water2','waterfly','orb','bat','brute','flame1','flame2','flamebig'];
 const FX = ['slash','cross','ring','wbullet','splash','wbeam','claw','breath','boom'];
 // H3 绿幕抠出来的循环动画：assets/anim/<名字>/，有就替换同名静态精灵
-const ANIMS = ['chen_run','tang_run','chen_both_a','tang_both_a','chen_rise_a','tang_rise_a','chen_slash_a','chen_thrust_a','chen_spin_a','chen_air_a','chen_down_a',
+const ANIMS = ['chen_run','tang_run','chen_shoryu_a','chen_both_a','tang_both_a','chen_rise_a','tang_rise_a','chen_slash_a','chen_thrust_a','chen_spin_a','chen_air_a','chen_down_a',
   'tang_shoot_a','tang_cross_a','tang_spin_a','tang_air_a','tang_down_a','nefar_idle','dragon_growl',
   'chen_air_b','chen_air_c','tang_air_b','tang_air_c','chen_mash','tang_mash',
   'nefar_claw','nefar_hurt','nefar_laugh','dragon_breath','dragon_roar',
@@ -655,6 +655,9 @@ function runnerPose(who, t, st, sc) {
   if (hb < 0.4 && hb <= ha + 0.08 && hb <= hg + 0.08) {
     // 跃到两条轨道中间出招，配一道同时盖住上下两个判定圈的特效
     const up = Math.min(1, hb / 0.08), dn = hb > 0.3 ? (hb - 0.3) / 0.1 : 0;
+    if (who === 'chen' && ANIM.chen_shoryu_a) {   // 升龙斩：0.2 秒从地面冲到空中，停一下再落
+      const r = Math.min(1, hb / 0.2); return { k: 'chen_shoryu_a', y: -205 * (1 - (1 - r) * (1 - r)) * (1 - dn * dn), at: hb, both: hb };
+    }
     if (ANIM[who + '_both_a']) return { k: who + '_both_a', y: -100 * up * (1 - dn), at: hb, both: hb };
     return { k: ANIM[who + '_air_a'] ? who + '_air_a' : who + '_spin_a', y: -110 * up * (1 - dn), at: hb, both: hb, trail: true };
   }
@@ -703,7 +706,7 @@ function drawRunner(who, t, st, x0 = RX, h = 300) {
     if (who === 'tang') { const gx = x0 + 110, gy = GROUND + p.y - h * 0.5;
       if (p.both < 0.09) { tracer(gx, gy, JX + 10, LANE.air, 1 - p.both / 0.09); tracer(gx, gy, JX + 10, LANE.ground, 1 - p.both / 0.09); }
       fx('cross', JX + 10, LANE.air, 240 * (1.6 - a * 0.6), { alpha: a }); fx('cross', JX + 10, LANE.ground, 240 * (1.6 - a * 0.6), { alpha: a }); }
-    else { fx('slash', JX + 10, my, 460, { alpha: a, rot: Math.PI / 2 }); fx('ring', JX + 10, my, 380 * (1 + (1 - a) * 0.4), { alpha: a * 0.7 }); }
+    // 陈千语：升龙斩本身的剑光就覆盖上下两格，不另加特效
   }
   if (p.dive != null) {   // 下劈：竖向残影 + 落地瞬间一道竖直剑光/弹光
     if (p.dive < 1) for (let k = 3; k >= 1; k--) ghost(p.k, x0, GROUND + p.y - k * 55 * (1 - p.dive), h, { at }, who === 'tang' ? '#5fe0ff' : '#ff5fb5', 0.5 - k * 0.12);
