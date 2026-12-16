@@ -20,7 +20,8 @@ const cv = document.getElementById('c'); let g = cv.getContext('2d');
 const GH_CV = document.createElement('canvas'); GH_CV.width = 1000; GH_CV.height = 1000; const GH_G = GH_CV.getContext('2d');
 const GROUND = 705;            // 角色脚底
 const LANE = { air: 410, ground: 615 };   // 判定圈中心
-const CHAIN = 0.45;            // 连招间隔：同轨敌人相隔这么近才接下一招
+const CHAIN = 0.45;
+const FIRST_HIT = 0.22;         // 第一招（单发地面攻击）的时长            // 连招间隔：同轨敌人相隔这么近才接下一招
 const JX = 470;                // 判定线 x
 const RX = 270;                // 跑者 x
 const SPEED = 1150;            // 音符速度 px/s
@@ -270,6 +271,7 @@ function stateAt(t) {
     const pair = window.__empty.find(o => o !== e && o.lane !== e.lane && Math.abs(o.t - e.t) < 0.08);
     if (pair) { st.lastBoth = Math.max(st.lastBoth ?? -9, Math.max(e.t, pair.t)); st.lastHit[e.lane] = e.t; continue; }   // 空挥时上下一起按 = 范围攻击
     if (e.lane === 'air') { if (e.t >= (st.lastJump ?? -9) + 0.5) st.lastJump = e.t; continue; }   // 上一跳做完才能再跳
+    if (e.t - (st.lastHit.ground ?? -9) < FIRST_HIT) continue;   // 上一刀没砍完，再按不重来
     st.gIdx = 0; st.gDown = e.t - Math.max(st.lastHit.air ?? -9, st.lastJump ?? -9) < 0.42;
     st.lastHit.ground = e.t;
   }
@@ -674,6 +676,8 @@ function runnerPose(who, t, st, sc) {
     const q = Math.min(1, hg / 0.1);
     return { k: gk, y: -205 * (1 - q * q), at: hg + 0.12, dive: q, x: 0 };
   }
+  if (gk && gk === combo[0] && hg < FIRST_HIT) return { k: gk, y: 0, at: hg * 1.5 };   // 第一招：1.5 倍速，干脆利落
+  if (gk && gk === combo[0]) return { k: who + '_run', y: 0, run: true };
   if (hg < GH) return gk ? { k: gk, y: 0, at: hg } : { k: who === 'tang' ? 'tang_wave' : 'chen_slash', y: 0 };
   return { k: who + '_run', y: 0, run: true };
 }
