@@ -301,7 +301,7 @@
     if (!best) {   // 没有音符：照样出招（空挥），只有挥空的音效
       const sc = sceneAt(t);
       if (['run', 'boss1', 'boss2'].includes(sc.id) && t > sc.t0 + 0.9) {
-        const e = window.__empty; if (!e.length || t - e[e.length - 1].t > 0.06) { e.push({ t, lane }); play(SFX.whoosh, AC.currentTime, SWING); }
+        const e = window.__empty, last = e.findLast(o => o.lane === lane); if (!last || t - last.t > 0.06) /* 只对同一个键去抖：上下同时按两下都要记 */ { e.push({ t, lane }); play(SFX.whoosh, AC.currentTime, SWING); }
       }
       return;
     }

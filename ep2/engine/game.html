@@ -268,7 +268,7 @@ function stateAt(t) {
     if (e.t > t) break;
     if (e.t < (st.lastHit[e.lane] ?? -9)) continue;
     // 空挥（没有敌人）：按上 = 跳起来；按下 = 永远只出第一招（在空中时是下劈）
-    const pair = window.__empty.find(o => o !== e && o.lane !== e.lane && Math.abs(o.t - e.t) < 0.08);
+    const pair = window.__empty.find(o => o !== e && o.lane !== e.lane && Math.abs(o.t - e.t) < 0.1);
     if (pair) { st.lastBoth = Math.max(st.lastBoth ?? -9, Math.max(e.t, pair.t)); st.lastHit[e.lane] = e.t; continue; }   // 空挥时上下一起按 = 范围攻击
     if (e.lane === 'air') { if (e.t >= (st.lastJump ?? -9) + 0.5) st.lastJump = e.t; continue; }   // 上一跳做完才能再跳
     if (e.t - (st.lastHit.ground ?? -9) < FIRST_HIT) continue;   // 上一刀没砍完，再按不重来
