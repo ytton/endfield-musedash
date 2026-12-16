@@ -252,7 +252,8 @@ function stateAt(t) {
         else {
           // 连招：同一轨的敌人挨得很近（0.45 秒内）才往下接第二、三招，隔远了从第一招重来
           if (n.lane === 'ground') { st.gIdx = nt - (st.lastHit.ground ?? -9) < CHAIN ? st.gIdx + 1 : 0; st.gDown = nt - Math.max(st.lastHit.air ?? -9, st.lastJump ?? -9) < 0.42; }
-          else st.aIdx = nt - (st.lastHit.air ?? -9) < CHAIN ? st.aIdx + 1 : 1;
+          // 空中：从地面打上去 = 上挑斩（aIdx 0）；人还悬在空中又来空中敌人 = 空中连段（aIdx 1、2、3…轮换）
+          else st.aIdx = nt - Math.max(st.lastHit.air ?? -9, st.lastJump ?? -9) < 0.42 ? st.aIdx + 1 : 0;
           st.lastHit[n.lane] = nt;
         }
         if (n.who === R1 && n.t > (C.scenes[3]?.t0 ?? 1e9)) nefarHits++;
@@ -656,12 +657,14 @@ function runnerPose(who, t, st, sc) {
     return { k: who + '_run', y: -205 * (1 - (1 - up) * (1 - up)) * (1 - dn * dn), run: true, at: t - C.bar0 };
   }
   const airs = ['_air_a', '_air_b', '_air_c'].map(x => who + x).filter(k => ANIM[k]);
-  const airK = airs.length ? airs[Math.max(0, st.aIdx - 1) % airs.length] : who + '_air_a';
+  const rise = ANIM[who + '_rise_a'] ? who + '_rise_a' : null;
+  const airK = st.aIdx === 0 && rise ? rise : airs.length ? airs[(rise ? st.aIdx - 1 : st.aIdx) % airs.length] : who + '_air_a';
   const AH = ANIM[airK] ? 0.42 : 0.22;
   if (ha < AH && ha <= hg) {
     if (!ANIM[airK]) return { k: who === 'tang' ? 'tang_shoot' : 'chen_leap', y: -205 * (1 - Math.pow(ha / 0.22, 4)) };
     const land = ha > AH - 0.14 ? (ha - (AH - 0.14)) / 0.14 : 0;
-    return { k: airK, y: -205 * (1 - land * land), at: ha };
+    const lift = st.aIdx === 0 ? 1 - Math.pow(1 - Math.min(1, ha / 0.12), 2) : 1;   // 上挑斩：0.12 秒从地面升上去
+    return { k: airK, y: -205 * lift * (1 - land * land), at: ha };
   }
   // 地面：从空中打地面音符用下劈；连续地面攻击在三招之间轮换
   const combo = (who === 'tang' ? ['_shoot_a', '_cross_a', '_spin_a'] : ['_slash_a', '_thrust_a', '_spin_a']).map(x => who + x).filter(k => ANIM[k]);
