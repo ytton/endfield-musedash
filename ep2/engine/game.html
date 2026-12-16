@@ -27,7 +27,8 @@ const USE_KEYS = false;        // 定格出招试过，用户觉得更差，关�
 const KEY_DT = 0.045;          // 定格出招：每个出招帧停留的时间（再乘 ATK_SPEED 前的值）          // 攻击动画整体加速（官方出招几乎是定格）         // 第一招（单发地面攻击）的时长            // 连招间隔：同轨敌人相隔这么近才接下一招
 const JX = 470;                // 判定线 x
 const RX = 270;                // 跑者 x
-const SPEED = 1150;            // 音符速度 px/s
+let SPEED = 1150;             // 音符速度 px/s（可玩版在设置里调，默认 900）
+const BG_SPEED = 1150;            // 音符速度 px/s
 const BG_GROUND_Y = Math.round(H * 0.64);
 
 let C, IMG = {}, MIR = {};
@@ -192,7 +193,7 @@ function sceneAt(t){ return C.scenes.find(s => t >= s.t0 && t < s.t1) || C.scene
 function drawBG(key, t) {
   const off = Math.min(0, GROUND_TOP - BG_TOP[key]);       // 整张往上挪，让地面线对齐
   const split = BG_TOP[key];                                  // 源图里地面带的分界（1080 坐标）
-  const far = (t * 70) % (2 * W), near = (t * SPEED) % (2 * W);
+  const far = (t * 70) % (2 * W), near = (t * BG_SPEED) % (2 * W);
   const tile = (off2, y0, y1, dy) => {
     for (let k = -1; k < 3; k++) {
       const x = k * W - off2, im = (((k + 4) % 2) === 0) ? IMG[key] : MIR[key];

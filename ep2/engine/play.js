@@ -69,11 +69,12 @@
   const bus = gain => { const n = AC.createGain(); n.gain.value = gain; n.connect(master); return n; };
   const MUS = bus(0.75), SFXB = bus(0.6), VOX = bus(1.1), SWING = bus(0.25);
   // 音量设置（存在本机）：BGM / 打击音效 / 台词，各 0–150%；BGM 再乘每首歌的响度校正（谱面里的 gain）
-  let VOL = { bgm: 1, sfx: 1, vox: 1, dim: 0.3 };
+  let VOL = { bgm: 1, sfx: 1, vox: 1, dim: 0.3, speed: 0.9 };
   try { Object.assign(VOL, JSON.parse(localStorage.getItem('ep2_vol')) || {}); } catch (e) {}
   function applyVol() {
     MUS.gain.value = 0.75 * VOL.bgm * ((typeof C !== 'undefined' && C && C.gain) || 1);
     SFXB.gain.value = 0.6 * VOL.sfx; SWING.gain.value = 0.25 * VOL.sfx; VOX.gain.value = 1.1 * VOL.vox; window.__bgDim = VOL.dim;
+    SPEED = 1000 * VOL.speed;   // 音符速度：0.5–1.6 倍，1.0 = 1000 px/s
     localStorage.setItem('ep2_vol', JSON.stringify(VOL));
   }
   applyVol();
@@ -855,13 +856,13 @@
     g.save(); g.translate(1700, 1035); g.scale(pulse, pulse);
     poly([[-200, -60], [200, -60], [180, 50], [-220, 50]], '#ffe14d'); text('开始', 0, -5, 70, '#7a1fff', '#fff', 8); g.restore();
   }
-  const VOL_ROWS = [['bgm', '背景音乐 BGM', 1.5], ['sfx', '打击音效', 1.5], ['vox', '角色台词', 1.5], ['dim', '背景变暗', 0.8]];
-  const VOL_BAR = i => [700, 290 + i * 135, 760, 70], VOL_DONE = [760, 870, 400, 110];
+  const VOL_ROWS = [['bgm', '背景音乐 BGM', 1.5], ['sfx', '打击音效', 1.5], ['vox', '角色台词', 1.5], ['dim', '背景变暗', 0.8], ['speed', '音符速度', 1.6]];
+  const VOL_BAR = i => [700, 260 + i * 118, 760, 70], VOL_DONE = [760, 870, 400, 110];
   let volRow = 0, volBack = 'songs';
   function openSettings(from) { volBack = from; volRow = 0; phase = 'settings'; }
   function setVol(k, v) {
     const mx = VOL_ROWS.find(r => r[0] === k)[2];
-    VOL[k] = Math.round(clamp(v, 0, mx) * 20) / 20; applyVol();
+    VOL[k] = Math.round(clamp(v, k === 'speed' ? 0.5 : 0, mx) * 20) / 20; applyVol();
     if (k === 'sfx' || k === 'vox') play(k === 'sfx' ? SFX.hit_chen_ground : TEASE.tang_wa, AC.currentTime, k === 'sfx' ? SFXB : VOX);
   }
   function settingsScreen() {
@@ -872,10 +873,10 @@
       text(name, x - 60, y + 35, 46, on ? '#ffe14d' : '#fff', '#1a0b3d', 6, 'right');
       g.save(); g.fillStyle = 'rgba(40,20,90,.9)'; g.beginPath(); g.roundRect(x, y + 20, w, 30, 15); g.fill();
       g.fillStyle = on ? '#ff3fa8' : '#8a5cff'; g.beginPath(); g.roundRect(x, y + 20, w * VOL[k] / mx, 30, 15); g.fill();
-      if (k !== 'dim') { g.fillStyle = '#fff'; g.fillRect(x + w / mx - 2, y + 10, 4, 50); }   // 100% 刻度
+      if (k !== 'dim' && k !== 'speed') { g.fillStyle = '#fff'; g.fillRect(x + w / mx - 2, y + 10, 4, 50); }   // 100% 刻度
       if (on) { g.lineWidth = 4; g.strokeStyle = '#fff'; g.beginPath(); g.roundRect(x - 8, y + 12, w + 16, 46, 20); g.stroke(); }
       g.restore();
-      text(Math.round(VOL[k] * 100) + '%', x + w + 120, y + 35, 46, '#fff', '#1a0b3d', 6);
+      text(k === 'speed' ? VOL[k].toFixed(2).replace(/0$/, '') + '×' : Math.round(VOL[k] * 100) + '%', x + w + 120, y + 35, 46, '#fff', '#1a0b3d', 6);
     });
     button(VOL_DONE, '完成', '#ff3fa8');
     text(TOUCH ? '点音量条调节' : '↑ / ↓ 选择　　← / → 调节　　Enter / Esc 返回', W / 2, 1040, 34, '#cfc6ff', '#1a0b3d', 5);
