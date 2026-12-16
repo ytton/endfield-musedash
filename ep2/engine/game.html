@@ -122,7 +122,7 @@ function sprite(k, x, footY, h, opt = {}) {
   const an = ANIM[k];
   if (an) {   // 动画帧：h 指角色本身高度，按 charFrac 换算整帧高度；脚底按 footFrac 对齐
     const i = USE_KEYS && an.keys && an.once ? an.keys[Math.min(an.keys.length - 1, Math.floor((opt.at ?? 0) / KEY_DT))]   // 定格出招：出招帧一闪，然后定在收招姿势
-            : an.once ? clamp(Math.floor((opt.at ?? 0) * an.fps * (an.rate || 1)), 0, an.frames - 1)
+            : an.once ? clamp((an.keys ? Math.max(0, an.keys[0] - 1) : 0) + Math.floor((opt.at ?? 0) * an.fps * (an.rate || 1)), 0, an.frames - 1)   // 跳过起手，从出刀前一帧开始播
                       : Math.floor(((opt.at ?? NOW) * an.fps * (an.rate || 1)) % an.frames + an.frames) % an.frames;
     im = an.img[i];
     const ref = an.align && ANIM[an.align.ref];
@@ -660,9 +660,9 @@ function runnerPose(who, t, st, sc) {
     // 跃到两条轨道中间出招，配一道同时盖住上下两个判定圈的特效
     const up = Math.min(1, hb / 0.08), dn = hb > 0.3 ? (hb - 0.3) / 0.1 : 0;
     if (who === 'chen' && ANIM.chen_shoryu_a) {   // 升龙斩：0.2 秒从地面冲到空中，停一下再落
-      const r = Math.min(1, hb / 0.06); return { k: 'chen_shoryu_a', y: -205 * (1 - (1 - r) * (1 - r)) * (1 - dn * dn), at: hb, both: hb };
+      return { k: 'chen_rise_a', y: 0, at: hb, both: hb };   // 照官方：原地一个从下往上的大幅度挥砍（大月牙），不升空
     }
-    if (ANIM[who + '_both_a']) return { k: who + '_both_a', y: -100 * up * (1 - dn), at: hb, both: hb };
+    if (ANIM[who + '_both_a']) return { k: who + '_both_a', y: 0, at: hb, both: hb };
     return { k: ANIM[who + '_air_a'] ? who + '_air_a' : who + '_spin_a', y: -110 * up * (1 - dn), at: hb, both: hb, trail: true };
   }
   // 空挥跳跃：上去 0.12 秒、在空中停一下、0.14 秒落地（期间按下会变成下劈）
