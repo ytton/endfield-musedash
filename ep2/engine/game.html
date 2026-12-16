@@ -20,6 +20,7 @@ const cv = document.getElementById('c'); let g = cv.getContext('2d');
 const GH_CV = document.createElement('canvas'); GH_CV.width = 1000; GH_CV.height = 1000; const GH_G = GH_CV.getContext('2d');
 const GROUND = 705;            // 角色脚底
 const LANE = { air: 410, ground: 615 };   // 判定圈中心
+const CHAIN = 0.45;            // 连招间隔：同轨敌人相隔这么近才接下一招
 const JX = 470;                // 判定线 x
 const RX = 330;                // 跑者 x
 const SPEED = 1150;            // 音符速度 px/s
@@ -248,8 +249,9 @@ function stateAt(t) {
         const spirit = n.who !== 'both' && (n.spirit || (n.double && n.lane === 'air'));
         if (spirit) st.lastSpirit = { t: nt, lane: n.lane, who: n.who };
         else {
-          if (n.lane === 'ground') { st.gIdx++; st.gDown = nt - (st.lastHit.air ?? -9) < 0.42; }
-          else st.aIdx++;
+          // 连招：同一轨的敌人挨得很近（0.45 秒内）才往下接第二、三招，隔远了从第一招重来
+          if (n.lane === 'ground') { st.gIdx = nt - (st.lastHit.ground ?? -9) < CHAIN ? st.gIdx + 1 : 0; st.gDown = nt - Math.max(st.lastHit.air ?? -9, st.lastJump ?? -9) < 0.42; }
+          else st.aIdx = nt - (st.lastHit.air ?? -9) < CHAIN ? st.aIdx + 1 : 1;
           st.lastHit[n.lane] = nt;
         }
         if (n.who === R1 && n.t > (C.scenes[3]?.t0 ?? 1e9)) nefarHits++;
@@ -262,8 +264,10 @@ function stateAt(t) {
   if (PLAY && window.__empty) for (const e of window.__empty) {
     if (e.t > t) break;
     if (e.t < (st.lastHit[e.lane] ?? -9)) continue;
-    if (e.lane === 'ground') { st.gIdx++; st.gDown = e.t - (st.lastHit.air ?? -9) < 0.42; } else st.aIdx++;
-    st.lastHit[e.lane] = e.t;
+    // 空挥（没有敌人）：按上 = 跳起来；按下 = 永远只出第一招（在空中时是下劈）
+    if (e.lane === 'air') { if (e.t >= (st.lastJump ?? -9)) st.lastJump = e.t; continue; }
+    st.gIdx = 0; st.gDown = e.t - Math.max(st.lastHit.air ?? -9, st.lastJump ?? -9) < 0.42;
+    st.lastHit.ground = e.t;
   }
   const fv = feverAt(t); st.fever = fv.v; st.feverOn = fv.on; st.feverT0 = fv.f0;
   st.bossHp.nefar = clamp(1 - nefarHits / nefarTotal, 0, 1);
@@ -634,6 +638,12 @@ function runnerPose(who, t, st, sc) {
   const ha = t - (st.lastHit.air ?? -9), hg = t - (st.lastHit.ground ?? -9);
   // 空中：像喵斯一样在天上停一会儿（连续空中音符时一直停着），最后 0.14 秒落地
   // 空中也像地面一样三招轮换：a / b / c
+  // 空挥跳跃：上去 0.12 秒、在空中停一下、0.14 秒落地（期间按下会变成下劈）
+  const hj = t - (st.lastJump ?? -9);
+  if (hj < 0.5 && hj < ha && hj <= hg) {
+    const up = Math.min(1, hj / 0.12), dn = hj > 0.36 ? (hj - 0.36) / 0.14 : 0;
+    return { k: who + '_run', y: -205 * (1 - (1 - up) * (1 - up)) * (1 - dn * dn), run: true, at: t - C.bar0 };
+  }
   const airs = ['_air_a', '_air_b', '_air_c'].map(x => who + x).filter(k => ANIM[k]);
   const airK = airs.length ? airs[Math.max(0, st.aIdx - 1) % airs.length] : who + '_air_a';
   const AH = ANIM[airK] ? 0.42 : 0.22;
