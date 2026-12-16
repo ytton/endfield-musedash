@@ -23,6 +23,7 @@ const LANE = { air: 410, ground: 615 };   // 判定圈中心
 const CHAIN = 0.45;
 const FIRST_HIT = 0.22;
 const ATK_SPEED = 1.4;
+const USE_KEYS = false;        // 定格出招试过，用户觉得更差，关掉
 const KEY_DT = 0.045;          // 定格出招：每个出招帧停留的时间（再乘 ATK_SPEED 前的值）          // 攻击动画整体加速（官方出招几乎是定格）         // 第一招（单发地面攻击）的时长            // 连招间隔：同轨敌人相隔这么近才接下一招
 const JX = 470;                // 判定线 x
 const RX = 270;                // 跑者 x
@@ -120,7 +121,7 @@ function sprite(k, x, footY, h, opt = {}) {
   let im = IMG[k];
   const an = ANIM[k];
   if (an) {   // 动画帧：h 指角色本身高度，按 charFrac 换算整帧高度；脚底按 footFrac 对齐
-    const i = an.keys && an.once ? an.keys[Math.min(an.keys.length - 1, Math.floor((opt.at ?? 0) / KEY_DT))]   // 定格出招：出招帧一闪，然后定在收招姿势
+    const i = USE_KEYS && an.keys && an.once ? an.keys[Math.min(an.keys.length - 1, Math.floor((opt.at ?? 0) / KEY_DT))]   // 定格出招：出招帧一闪，然后定在收招姿势
             : an.once ? clamp(Math.floor((opt.at ?? 0) * an.fps * (an.rate || 1)), 0, an.frames - 1)
                       : Math.floor(((opt.at ?? NOW) * an.fps * (an.rate || 1)) % an.frames + an.frames) % an.frames;
     im = an.img[i];
