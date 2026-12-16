@@ -386,6 +386,25 @@
   const toggleGod = () => { GOD = !GOD; localStorage.setItem('ep2_god', GOD ? '1' : '0'); play(SFX.pick, AC.currentTime, SFXB); };
   const GOD_BTN = [50, 130, 330, 70];
   const FROM_Q = +Q.get('from') || 0;
+  // ---------- 练习场：没有音符、没有剧情，一直跑，随便按看出招跟不跟手（T 换人） ----------
+  let PRACTICE = false, PR_T0 = 6.5;
+  function setupPractice(first) {
+    PRACTICE = true; FIRST = first; PR_T0 = C.scenes[0].t1 + 0.05;
+    const other = first === 'tang' ? 'chen' : 'tang';
+    C.notes = []; C.voice = []; MILE = []; C.fever = [];
+    C.scenes = [C.scenes[0], { id: 'run', t0: C.scenes[0].t1, t1: C.dur + 1, bg: 'wuling_city', runner: first, spirit: other }];
+    for (const sg of SEGS) sg.v.remove(); SEGS = [];
+  }
+  async function startPractice(first) {
+    phase = 'wait'; stopPreview(0.2);
+    await prepareSong(); setupPractice(first); await assets; start(PR_T0);
+  }
+  function practiceHud(t) {
+    text(TOUCH ? '练习场 · 点上半屏空中攻击 · 下半屏地面攻击 · 在空中点地面 = 下劈' : '练习场 · ↑ 空中攻击　↓ 地面攻击（在空中按 ↓ = 下劈）　T 换人　Esc 暂停 / 退出',
+      W / 2, 150, 34, '#ffe14d', '#3a0a7a', 6);
+    if (t > C.dur - 3) start(PR_T0);   // 一首放完从头再跑
+  }
+  function practiceSwap() { const sc = C.scenes[1]; [sc.runner, sc.spirit] = [sc.spirit, sc.runner]; FIRST = sc.runner; play(SFX.whoosh, AC.currentTime, SWING); }
   const ORDER = ['chen', 'tang'];
   let selT0 = 0, selVoice = null, preview = null;
   const selClock = () => performance.now() / 1000 - selT0;
@@ -464,11 +483,12 @@
     for (const k in gs) if (gs[k] === 'dropped' && k !== 'select') delete gs[k];   // 释放过的动画组按进度重新加载（选人立绘不用再下）
     gs.select = 'dropped';
     T0 = null; AC.resume();
-    start(window.__sel ? SEL_T1 - 1.0 : FROM_Q);
+    start(PRACTICE ? PR_T0 : window.__sel ? SEL_T1 - 1.0 : FROM_Q);
   }
   const canRestart = () => ['game', 'paused', 'countdown', 'failed'].includes(phase);
   // ---------- 回选曲：停掉一切，释放 Boss / 结算动画，重新进选曲画面 ----------
   function toSongs() {
+    PRACTICE = false;
     for (const s of LIVE) { try { s.stop(); } catch (e) {} } LIVE.clear();
     stopPreview(0.2); pvIdx = -1;
     master.gain.cancelScheduledValues(AC.currentTime); master.gain.value = 1;
@@ -528,6 +548,7 @@
     try { const p = rq && rq.call(el, { navigationUI: 'hide' }); p && p.then && p.then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); } catch (e) {}
   }
   function begin() { goFullscreen(); AC.resume();
+    if (Q.has('practice')) { startPractice(Q.get('first') === 'tang' ? 'tang' : 'chen'); return; }
     if (FROM_Q || Q.get('song')) { prepareSong().then(() => FROM_Q ? (phase = 'wait', assets.then(() => { if (Q.get('first')) applyOrder(Q.get('first')); start(FROM_Q); })) : enterSelect()); phase = 'wait'; }
     else phase = 'songs'; }
   async function confirmSong() { phase = 'wait'; play(SFX.pick, AC.currentTime, SFXB); await prepareSong(); enterSelect(); }
@@ -549,6 +570,8 @@
       return;
     }
     if (c === 'KeyV' && (phase === 'songs' || phase === 'paused')) { openSettings(phase); return; }
+    if (c === 'KeyT' && phase === 'game' && PRACTICE) { practiceSwap(); return; }
+    if (c === 'KeyP' && phase === 'songs') { startPractice('chen'); return; }
     if (c === 'KeyQ' && phase === 'paused') { toSongs(); return; }
     if ((c === 'Escape' || c === 'KeyQ') && phase === 'failed') { if (performance.now() - failT > FAIL_LOCK) toSongs(); return; }
     if ((c === 'Escape' || c === 'KeyQ' || OK(c)) && phase === 'game' && endReady()) { toSongs(); return; }
@@ -599,6 +622,7 @@
     if (phase === 'title') { begin(); return; }
     if (phase === 'songs') {
       if (inR(x, y, SET_BTN)) { openSettings('songs'); return; }
+      if (inR(x, y, PRAC_BTN)) { startPractice('chen'); return; }
       if (inR(x, y, SONG_GO)) { confirmSong(); return; }
       for (let i = 0; i < 3; i++) { const [dx, dy] = DIFF_C(i); if (Math.hypot(x - dx, y - dy) < 90) { setDiff(i); return; } }
       if (y > 150 && y < 680) { if (x < COV.x - COV.s / 2 - 20) moveSong(-1); else if (x > COV.x + COV.s / 2 + 20) moveSong(1); else confirmSong(); }
@@ -691,7 +715,7 @@
   }
   // ---------- 选曲画面（照喵斯：中间大封面 + 背后转唱片，左右是相邻曲目；下方三档难度徽章；底部紫条 + 开始） ----------
   const COV = { x: 960, y: 390, s: 450 }, SIDE = 560;
-  const SONG_GO = [1500, 990, 420, 90], SET_BTN = [24, 1000, 300, 70];
+  const SONG_GO = [1500, 990, 420, 90], SET_BTN = [24, 1000, 300, 70], PRAC_BTN = [24, 905, 300, 70];
   const DIFF_C = i => [960 + (i - 1) * 230, 858];
   let carO = 0, bgPrev = null, bgSw = 0, songsT0 = 0;
   const wrapD = d => ((d % 3) + 4.5) % 3 - 1.5;   // 3 首循环，偏移折到 [-1.5, 1.5)
@@ -798,6 +822,8 @@
     g.fillStyle = '#7a1fff'; g.fillRect(0, 990, W, 90);
     { const [x, y, w, h] = SET_BTN; g.save(); g.fillStyle = 'rgba(20,6,60,.6)'; g.beginPath(); g.roundRect(x, y, w, h, 35); g.fill(); g.restore();
       text(TOUCH ? '设置' : '设置（V）', x + w / 2, y + h / 2, 32, '#fff', '#3a0a7a', 4); }
+    { const [x, y, w, h] = PRAC_BTN; g.save(); g.fillStyle = 'rgba(20,6,60,.6)'; g.strokeStyle = '#ffe14d'; g.lineWidth = 3; g.beginPath(); g.roundRect(x, y, w, h, 35); g.fill(); g.stroke(); g.restore();
+      text(TOUCH ? '练习场' : '练习场（P）', x + w / 2, y + h / 2, 32, '#ffe14d', '#3a0a7a', 4); }
     text(TOUCH ? '点两边封面换歌　点星星选难度' : '← / → 选歌　　↑ / ↓ 难度　　' + DIFFS[diffIdx].desc, 900, 1035, 28, '#e6d6ff', '#3a0a7a', 4);
     const pulse = 1 + 0.05 * Math.sin(tt * 5);
     g.save(); g.translate(1700, 1035); g.scale(pulse, pulse);
@@ -931,6 +957,7 @@
       const sc = sceneAt(t);
       if (['run', 'boss1', 'boss2'].includes(sc.id)) {
         pauseBtn(); if (TOUCH) vButtons();
+        if (PRACTICE) practiceHud(t);
         const st = stateAt(t); comboVoices(t, st.combo);
         if (!AUTOPLAY && !GOD && (st.hp.chen <= 0 || st.hp.tang <= 0)) fail(t, st);
         if (GOD) text('无敌模式', 120, 178, 28, '#ffe14d', '#1a0b3d', 5);

@@ -206,9 +206,9 @@ function stateAt(t) {
     gIdx: 0, aIdx: 0, gDown: false, lastSpirit: null };
   const HPLOSS = { late: 30, knock: 45, jam: 45, soaked: 50, sit: 105 };
   let nefarHits = 0, dragonHits = 0;
-  const R1 = C.scenes[3].runner || 'chen';   // 打聂菲斯的人（可玩版可以选汤汤先上）
-  const nefarTotal = C.notes.filter(n => n.who === R1 && n.t > C.scenes[3].t0).length + 24;
-  const dragonTotal = C.notes.filter(n => n.who !== R1 && n.t > C.scenes[6].t0).length + 40;
+  const R1 = C.scenes[3]?.runner || 'chen';   // 打聂菲斯的人（可玩版可以选汤汤先上）
+  const nefarTotal = C.notes.filter(n => n.who === R1 && n.t > (C.scenes[3]?.t0 ?? 1e9)).length + 24;
+  const dragonTotal = C.notes.filter(n => n.who !== R1 && n.t > (C.scenes[6]?.t0 ?? 1e9)).length + 40;
   st.great = 0;
   for (const n of C.notes) {
     if (n.t > t + (PLAY ? 0.2 : 0)) break;
@@ -221,7 +221,7 @@ function stateAt(t) {
       st.score += hits * 150; st.combo += hits; st.perfect += hits;
       const bh = n.kind === 'mash' ? Math.min(hits, n.hits) : hits;
       if (n.enemy === 'boss') nefarHits += bh * 1.0;
-      else if (n.t > C.scenes[6].t0) dragonHits += bh;
+      else if (n.t > (C.scenes[6]?.t0 ?? 1e9)) dragonHits += bh;
       st.lastHit[n.lane === 'both' ? 'ground' : n.lane] = Math.max(st.lastHit[n.lane] || 0, Math.min(t, end));
       if (t >= end) {
         if (n.result === 'miss') { st.combo = 0; st.miss++; st.hp[runner] -= HPLOSS[n.miss]; st.lastJudge = { t: end, j: 'MISS' }; st.lastMiss = { t: end, n }; }
@@ -252,8 +252,8 @@ function stateAt(t) {
           else st.aIdx++;
           st.lastHit[n.lane] = nt;
         }
-        if (n.who === R1 && n.t > C.scenes[3].t0) nefarHits++;
-        if (n.who !== R1 && n.t > C.scenes[6].t0) dragonHits++;
+        if (n.who === R1 && n.t > (C.scenes[3]?.t0 ?? 1e9)) nefarHits++;
+        if (n.who !== R1 && n.t > (C.scenes[6]?.t0 ?? 1e9)) dragonHits++;
       }
     }
     st.maxCombo = Math.max(st.maxCombo, st.combo);
@@ -769,7 +769,7 @@ function drawBoss(sc, t, st) {
     if (sp && ANIM.dragon_spit) { k = 'dragon_spit'; at = hitAt(k, sp.lt); }
     if (br) { k = 'dragon_breath'; at = hitAt(k, br.t); }
     const duo = sc.duo_from && t >= sc.duo_from;
-    const hurt = C.notes.some(n => n.who !== (C.scenes[3].runner || 'chen') && n.result !== 'miss' && t - n.t >= 0 && t - n.t < 0.1 && n.t > sc.t0);
+    const hurt = C.notes.some(n => n.who !== (C.scenes[3]?.runner || 'chen') && n.result !== 'miss' && t - n.t >= 0 && t - n.t < 0.1 && n.t > sc.t0);
     const bob = ANIM[k] ? 0 : Math.sin(t * 2) * 8;
     sprite(k, x + (hurt ? 12 : 0) + bob, GROUND + 22, duo ? 400 : 410, { at });
   }
