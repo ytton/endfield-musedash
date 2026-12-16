@@ -22,7 +22,7 @@ const GROUND = 705;            // 角色脚底
 const LANE = { air: 410, ground: 615 };   // 判定圈中心
 const CHAIN = 0.45;            // 连招间隔：同轨敌人相隔这么近才接下一招
 const JX = 470;                // 判定线 x
-const RX = 330;                // 跑者 x
+const RX = 270;                // 跑者 x
 const SPEED = 1150;            // 音符速度 px/s
 const BG_GROUND_Y = Math.round(H * 0.64);
 
@@ -246,7 +246,8 @@ function stateAt(t) {
         st.combo++; if (gr) st.great++; else st.perfect++; st.score += (300 + Math.min(st.combo, 100) * 3) * (feverAt(n.t).on ? 2 : 1) * (gr ? 0.5 : 1);
         st.lastJudge = { t: nt, j: gr ? 'GREAT' : 'PERFECT' };
         // 双押的空中音符、长按时另一轨的音符：本体不动，由灵体（半透明分身）去打
-        const spirit = n.who !== 'both' && (n.spirit || (n.double && n.lane === 'air'));
+        const spirit = n.who !== 'both' && n.spirit;
+        if (n.double) st.lastBoth = Math.max(st.lastBoth ?? -9, nt);   // 上下同时有敌人：范围攻击
         if (spirit) st.lastSpirit = { t: nt, lane: n.lane, who: n.who };
         else {
           // 连招：同一轨的敌人挨得很近（0.45 秒内）才往下接第二、三招，隔远了从第一招重来
@@ -265,6 +266,8 @@ function stateAt(t) {
     if (e.t > t) break;
     if (e.t < (st.lastHit[e.lane] ?? -9)) continue;
     // 空挥（没有敌人）：按上 = 跳起来；按下 = 永远只出第一招（在空中时是下劈）
+    const pair = window.__empty.find(o => o !== e && o.lane !== e.lane && Math.abs(o.t - e.t) < 0.08);
+    if (pair) { st.lastBoth = Math.max(st.lastBoth ?? -9, Math.max(e.t, pair.t)); st.lastHit[e.lane] = e.t; continue; }   // 空挥时上下一起按 = 范围攻击
     if (e.lane === 'air') { if (e.t >= (st.lastJump ?? -9)) st.lastJump = e.t; continue; }
     st.gIdx = 0; st.gDown = e.t - Math.max(st.lastHit.air ?? -9, st.lastJump ?? -9) < 0.42;
     st.lastHit.ground = e.t;
@@ -638,6 +641,12 @@ function runnerPose(who, t, st, sc) {
   const ha = t - (st.lastHit.air ?? -9), hg = t - (st.lastHit.ground ?? -9);
   // 空中：像喵斯一样在天上停一会儿（连续空中音符时一直停着），最后 0.14 秒落地
   // 空中也像地面一样三招轮换：a / b / c
+  // 上下同时：专门的范围攻击（没有专门动画时先用旋转斩）
+  const hb = t - (st.lastBoth ?? -9);
+  if (hb < 0.4 && hb <= ha + 0.08 && hb <= hg + 0.08) {
+    const bk = ANIM[who + '_both_a'] ? who + '_both_a' : who + '_spin_a';
+    return { k: bk, y: ANIM[who + '_both_a'] ? 0 : -60 * Math.sin(Math.PI * Math.min(1, hb / 0.4)), at: hb, trail: true };
+  }
   // 空挥跳跃：上去 0.12 秒、在空中停一下、0.14 秒落地（期间按下会变成下劈）
   const hj = t - (st.lastJump ?? -9);
   if (hj < 0.5 && hj < ha && hj <= hg) {

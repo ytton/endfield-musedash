@@ -389,7 +389,7 @@
   // ---------- 练习场：没有音符、没有剧情，一直跑，随便按看出招跟不跟手（T 换人） ----------
   let PRACTICE = false, PR_T0 = 6.5;
   function setupPractice(first) {
-    PRACTICE = true; FIRST = first; PR_T0 = C.scenes[0].t1 + 0.05;
+    PRACTICE = true; FIRST = first; PR_T0 = C.scenes[0].t1 + 0.05; prMode = 0;
     const other = first === 'tang' ? 'chen' : 'tang';
     C.notes = []; C.voice = []; MILE = []; C.fever = [];
     C.scenes = [C.scenes[0], { id: 'run', t0: C.scenes[0].t1, t1: C.dur + 1, bg: 'wuling_city', runner: first, spirit: other }];
@@ -400,11 +400,35 @@
     await prepareSong(); setupPractice(first); await assets; start(PR_T0);
   }
   function practiceHud(t) {
-    text(TOUCH ? '练习场 · 点上半屏空中攻击 · 下半屏地面攻击 · 在空中点地面 = 下劈' : '练习场 · ↑ 空中攻击　↓ 地面攻击（在空中按 ↓ = 下劈）　T 换人　Esc 暂停 / 退出',
+    text(TOUCH ? '练习场 · 上半屏 = 上　下半屏 = 下　上下一起按 = 范围攻击' : '练习场 · ↑ 跳 / 空中攻击　↓ 地面攻击（在空中按 ↓ = 下劈）　↑↓ 一起 = 范围攻击　T 换人　Esc 退出',
       W / 2, 150, 34, '#ffe14d', '#3a0a7a', 6);
-    if (t > C.dur - 3) start(PR_T0);   // 一首放完从头再跑
+    const [x, y, w, h] = PR_CHIP; g.save(); g.fillStyle = 'rgba(20,6,60,.7)'; g.strokeStyle = '#ffe14d'; g.lineWidth = 3; g.beginPath(); g.roundRect(x, y, w, h, 32); g.fill(); g.stroke(); g.restore();
+    text((TOUCH ? '敌人：' : '敌人（M 切换）：') + PR_MODES[prMode][1], x + w / 2, y + h / 2, 32, '#fff', '#3a0a7a', 5);
+    if (t > C.dur - 3) { start(PR_T0); practiceNotes(PR_T0 + 1.5); }   // 一首放完从头再跑
   }
-  function practiceSwap() { const sc = C.scenes[1]; [sc.runner, sc.spirit] = [sc.spirit, sc.runner]; FIRST = sc.runner; play(SFX.whoosh, AC.currentTime, SWING); }
+  function practiceSwap() { const sc = C.scenes[1]; [sc.runner, sc.spirit] = [sc.spirit, sc.runner]; FIRST = sc.runner;
+    for (const n of C.notes) if (!n.result) n.who = FIRST;
+    play(SFX.whoosh, AC.currentTime, SWING); }
+  // 练习场敌人：M 切换（触屏点顶上的模式条）
+  const PR_MODES = [['none', '没有敌人'], ['ground', '只有地面'], ['air', '只有空中'], ['alt', '上下交替'], ['double', '上下同时（双押）'], ['chain', '三连段（挨得近）']];
+  let prMode = 0;
+  function practiceNotes(from) {
+    const keep = C.notes.filter(n => n.t < from || n.result);
+    const B = C.beat, mode = PR_MODES[prMode][0], out = [];
+    const mk = (t, lane, extra) => out.push({ t, lane, kind: 'tap', enemy: lane === 'air' ? 'bullet' : 'mob', who: FIRST, presses: 0, ...extra });
+    let t = Math.ceil((from - C.bar0) / B) * B + C.bar0, k = 0;
+    for (; t < C.dur - 4; k++) {
+      if (mode === 'ground') { mk(t, 'ground'); t += B; }
+      else if (mode === 'air') { mk(t, 'air'); t += B; }
+      else if (mode === 'alt') { mk(t, k % 2 ? 'ground' : 'air'); t += B; }
+      else if (mode === 'double') { mk(t, 'air', { double: true }); mk(t, 'ground', { double: true }); t += 2 * B; }
+      else if (mode === 'chain') { const ln = k % 3 === 2 ? 'air' : 'ground'; for (let j = 0; j < 3; j++) mk(t + j * B / 2, ln); t += 3 * B; }
+      else break;
+    }
+    C.notes = keep.concat(out).sort((a, b) => a.t - b.t); C.notes.forEach((n, i) => n.i = i);
+  }
+  function practiceMode(d = 1) { prMode = (prMode + d + PR_MODES.length) % PR_MODES.length; practiceNotes(now() + 1.6); play(SFX.pick, AC.currentTime, SFXB); }
+  const PR_CHIP = [660, 185, 600, 64];
   const ORDER = ['chen', 'tang'];
   let selT0 = 0, selVoice = null, preview = null;
   const selClock = () => performance.now() / 1000 - selT0;
@@ -571,6 +595,7 @@
     }
     if (c === 'KeyV' && (phase === 'songs' || phase === 'paused')) { openSettings(phase); return; }
     if (c === 'KeyT' && phase === 'game' && PRACTICE) { practiceSwap(); return; }
+    if (c === 'KeyM' && phase === 'game' && PRACTICE) { practiceMode(1); return; }
     if (c === 'KeyP' && phase === 'songs') { startPractice('chen'); return; }
     if (c === 'KeyQ' && phase === 'paused') { toSongs(); return; }
     if ((c === 'Escape' || c === 'KeyQ') && phase === 'failed') { if (performance.now() - failT > FAIL_LOCK) toSongs(); return; }
@@ -620,6 +645,7 @@
     e.preventDefault();
     const r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
     if (phase === 'title') { begin(); return; }
+    if (phase === 'game' && PRACTICE && inR(x, y, PR_CHIP)) { practiceMode(1); return; }
     if (phase === 'songs') {
       if (inR(x, y, SET_BTN)) { openSettings('songs'); return; }
       if (inR(x, y, PRAC_BTN)) { startPractice('chen'); return; }
@@ -959,7 +985,7 @@
         pauseBtn(); if (TOUCH) vButtons();
         if (PRACTICE) practiceHud(t);
         const st = stateAt(t); comboVoices(t, st.combo);
-        if (!AUTOPLAY && !GOD && (st.hp.chen <= 0 || st.hp.tang <= 0)) fail(t, st);
+        if (!AUTOPLAY && !GOD && !PRACTICE && (st.hp.chen <= 0 || st.hp.tang <= 0)) fail(t, st);
         if (GOD) text('无敌模式', 120, 178, 28, '#ffe14d', '#1a0b3d', 5);
       }
       if (endReady() && !TOUCH) text('R 重新开始　　Esc 继续（返回选曲）', W / 2, 1000, 32, '#fff', '#7a0040', 5);
