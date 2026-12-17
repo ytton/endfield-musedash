@@ -60,7 +60,7 @@
    "dur": 1.8
   },
   {
-   "t": 36.3089,
+   "t": 36.5327,
    "who": "tang",
    "text": "哟，五十连，还凑合吧。",
    "file": "audio/voice_lines/tang_c50.wav",
@@ -74,21 +74,21 @@
    "dur": 2.8
   },
   {
-   "t": 50.8611,
+   "t": 53.5477,
    "who": "tang",
    "text": "一百连？行啊你，没白跟姑奶奶混！",
    "file": "audio/voice_lines/tang_c100.wav",
    "dur": 3.82
   },
   {
-   "t": 54.6611,
+   "t": 57.3477,
    "who": "chen",
    "text": "谁跟你混了！",
    "file": "audio/voice_lines/chen_nottyours.wav",
    "dur": 1.8
   },
   {
-   "t": 78.8462,
+   "t": 81.5327,
    "who": "tang",
    "text": "一百五！算你厉害，行了吧。",
    "file": "audio/voice_lines/tang_c150.wav",
@@ -322,7 +322,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "mob",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.778
   },
   {
    "t": 8.6954,
@@ -330,7 +331,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "mob",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.367
   },
   {
    "t": 9.1432,
@@ -338,7 +340,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "mob",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.697
   },
   {
    "t": 9.591,
@@ -347,7 +350,8 @@
    "result": "perfect",
    "t2": 10.9342,
    "enemy": "star",
-   "who": "chen"
+   "who": "chen",
+   "w": 1.673
   },
   {
    "t": 11.1581,
@@ -355,7 +359,8 @@
    "kind": "pick",
    "result": "pick",
    "enemy": "note",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.791
   },
   {
    "t": 11.382,
@@ -363,7 +368,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "mob",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.522
   },
   {
    "t": 12.7253,
@@ -371,7 +377,8 @@
    "kind": "heart",
    "result": "pick",
    "enemy": "heart",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.395
   },
   {
    "t": 14.0686,
@@ -379,7 +386,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "mob",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.683
   },
   {
    "t": 14.5163,
@@ -387,7 +395,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "mob",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.584
   },
   {
    "t": 14.9641,
@@ -395,7 +404,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "mob",
-   "who": "chen"
+   "who": "chen",
+   "w": 2.571
   },
   {
    "t": 15.8596,
@@ -404,7 +414,8 @@
    "result": "miss",
    "enemy": "mob",
    "who": "chen",
-   "miss": "late"
+   "miss": "late",
+   "w": 0.139
   },
   {
    "t": 16.3074,
@@ -412,15 +423,17 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "mob",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.907
   },
   {
-   "t": 17.2029,
+   "t": 17.4268,
    "lane": "ground",
    "kind": "tap",
    "result": "perfect",
    "enemy": "mob",
-   "who": "chen"
+   "who": "chen",
+   "w": 1.236
   },
   {
    "t": 17.8745,
@@ -428,7 +441,8 @@
    "kind": "pick",
    "result": "pick",
    "enemy": "note",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.699
   },
   {
    "t": 18.0984,
@@ -436,7 +450,8 @@
    "kind": "pick",
    "result": "pick",
    "enemy": "note",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.698
   },
   {
    "t": 18.3223,
@@ -444,7 +459,8 @@
    "kind": "pick",
    "result": "pick",
    "enemy": "note",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.725
   },
   {
    "t": 19.4417,
@@ -452,7 +468,8 @@
    "kind": "spike",
    "result": "pass",
    "enemy": "spike",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.514
   },
   {
    "t": 20.3372,
@@ -460,7 +477,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "mob",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.729
   },
   {
    "t": 21.2327,
@@ -468,7 +486,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "mob",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.5
   },
   {
    "t": 21.6805,
@@ -476,7 +495,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "mob",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.504
   },
   {
    "t": 22.1283,
@@ -484,7 +504,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "mob",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.949
   },
   {
    "t": 23.0238,
@@ -492,7 +513,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "mob",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.453
   },
   {
    "t": 23.4716,
@@ -500,7 +522,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "mob",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.677
   },
   {
    "t": 23.9193,
@@ -508,7 +531,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "mob",
-   "who": "chen"
+   "who": "chen",
+   "w": 1.035
   },
   {
    "t": 24.8148,
@@ -516,7 +540,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "mob",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.706
   },
   {
    "t": 25.7104,
@@ -524,7 +549,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "mob",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.866
   },
   {
    "t": 26.6059,
@@ -532,7 +558,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "mob",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.495
   },
   {
    "t": 27.0536,
@@ -540,7 +567,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "mob",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.894
   },
   {
    "t": 27.5014,
@@ -548,15 +576,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "mob",
-   "who": "chen"
-  },
-  {
-   "t": 27.9492,
-   "lane": "ground",
-   "kind": "tap",
-   "result": "perfect",
-   "enemy": "mob",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.9
   },
   {
    "t": 28.3969,
@@ -564,15 +585,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "mob",
-   "who": "chen"
-  },
-  {
-   "t": 28.8447,
-   "lane": "air",
-   "kind": "tap",
-   "result": "perfect",
-   "enemy": "mob",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.844
   },
   {
    "t": 29.2924,
@@ -581,7 +595,8 @@
    "result": "perfect",
    "enemy": "bullet",
    "who": "chen",
-   "double": true
+   "double": true,
+   "w": 2.377
   },
   {
    "t": 29.2924,
@@ -590,7 +605,8 @@
    "result": "perfect",
    "enemy": "bullet",
    "who": "chen",
-   "double": true
+   "double": true,
+   "w": 2.377
   },
   {
    "t": 29.7402,
@@ -598,7 +614,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.509
   },
   {
    "t": 29.9641,
@@ -606,15 +623,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
-  },
-  {
-   "t": 30.188,
-   "lane": "air",
-   "kind": "tap",
-   "result": "perfect",
-   "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 1.026
   },
   {
    "t": 30.6357,
@@ -622,7 +632,17 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 1.384
+  },
+  {
+   "t": 30.8596,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "w": 1.389
   },
   {
    "t": 31.0835,
@@ -630,7 +650,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.969
   },
   {
    "t": 31.5313,
@@ -638,7 +659,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.718
   },
   {
    "t": 31.7551,
@@ -646,23 +668,17 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 1.248
   },
   {
-   "t": 31.979,
+   "t": 32.4268,
    "lane": "ground",
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
-  },
-  {
-   "t": 33.3223,
-   "lane": "air",
-   "kind": "tap",
-   "result": "perfect",
-   "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.909
   },
   {
    "t": 33.5462,
@@ -670,7 +686,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.566
   },
   {
    "t": 33.7701,
@@ -678,7 +695,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.732
   },
   {
    "t": 34.2178,
@@ -686,61 +704,26 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
-  },
-  {
-   "t": 34.6656,
-   "lane": "air",
-   "kind": "tap",
-   "result": "perfect",
-   "enemy": "bullet",
    "who": "chen",
-   "double": true
+   "w": 1.783
   },
   {
-   "t": 34.6656,
+   "t": 34.4417,
    "lane": "ground",
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
    "who": "chen",
-   "double": true
+   "w": 0.957
   },
   {
-   "t": 35.1133,
+   "t": 35.785,
    "lane": "air",
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
    "who": "chen",
-   "double": true
-  },
-  {
-   "t": 35.1133,
-   "lane": "ground",
-   "kind": "tap",
-   "result": "perfect",
-   "enemy": "bullet",
-   "who": "chen",
-   "double": true
-  },
-  {
-   "t": 35.5611,
-   "lane": "air",
-   "kind": "tap",
-   "result": "perfect",
-   "enemy": "bullet",
-   "who": "chen",
-   "double": true
-  },
-  {
-   "t": 35.5611,
-   "lane": "ground",
-   "kind": "tap",
-   "result": "perfect",
-   "enemy": "bullet",
-   "who": "chen",
-   "double": true
+   "w": 1.455
   },
   {
    "t": 36.0089,
@@ -749,7 +732,8 @@
    "result": "perfect",
    "enemy": "bullet",
    "who": "chen",
-   "double": true
+   "double": true,
+   "w": 0.782
   },
   {
    "t": 36.0089,
@@ -758,7 +742,26 @@
    "result": "perfect",
    "enemy": "bullet",
    "who": "chen",
-   "double": true
+   "double": true,
+   "w": 0.782
+  },
+  {
+   "t": 36.2327,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "w": 0.89
+  },
+  {
+   "t": 36.4566,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "w": 1.211
   },
   {
    "t": 36.9044,
@@ -766,7 +769,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.616
   },
   {
    "t": 37.1283,
@@ -774,15 +778,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
-  },
-  {
-   "t": 37.3521,
-   "lane": "air",
-   "kind": "tap",
-   "result": "perfect",
-   "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 1.327
   },
   {
    "t": 37.7999,
@@ -790,7 +787,17 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.836
+  },
+  {
+   "t": 38.0238,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "w": 0.765
   },
   {
    "t": 38.2477,
@@ -798,7 +805,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.969
   },
   {
    "t": 38.6954,
@@ -806,23 +814,26 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
-  },
-  {
-   "t": 38.9193,
-   "lane": "ground",
-   "kind": "tap",
-   "result": "perfect",
-   "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.574
   },
   {
    "t": 39.1432,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "w": 0.535
+  },
+  {
+   "t": 40.0387,
    "lane": "ground",
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.659
   },
   {
    "t": 40.4865,
@@ -830,7 +841,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.676
   },
   {
    "t": 40.7104,
@@ -838,15 +850,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
-  },
-  {
-   "t": 40.9342,
-   "lane": "air",
-   "kind": "tap",
-   "result": "perfect",
-   "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 1.639
   },
   {
    "t": 41.382,
@@ -854,7 +859,17 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 1.142
+  },
+  {
+   "t": 41.6059,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "w": 1.474
   },
   {
    "t": 41.8298,
@@ -862,31 +877,57 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.721
   },
   {
-   "t": 42.0536,
+   "t": 43.173,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "w": 0.911
+  },
+  {
+   "t": 43.3969,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "double": true,
+   "w": 1.123
+  },
+  {
+   "t": 43.3969,
    "lane": "ground",
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "double": true,
+   "w": 1.123
   },
   {
-   "t": 42.2775,
+   "t": 43.6208,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "double": true,
+   "w": 2.308
+  },
+  {
+   "t": 43.6208,
    "lane": "ground",
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
-  },
-  {
-   "t": 42.5014,
-   "lane": "ground",
-   "kind": "tap",
-   "result": "perfect",
-   "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "double": true,
+   "w": 2.308
   },
   {
    "t": 44.0686,
@@ -894,7 +935,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.497
   },
   {
    "t": 44.2924,
@@ -902,7 +944,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.553
   },
   {
    "t": 44.5163,
@@ -910,7 +953,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.496
   },
   {
    "t": 44.9641,
@@ -918,7 +962,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.705
   },
   {
    "t": 45.4119,
@@ -926,7 +971,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.637
   },
   {
    "t": 45.8596,
@@ -934,7 +980,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.512
   },
   {
    "t": 46.0835,
@@ -942,7 +989,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.879
   },
   {
    "t": 46.3074,
@@ -950,7 +998,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.809
   },
   {
    "t": 47.2029,
@@ -958,15 +1007,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
-  },
-  {
-   "t": 47.6507,
-   "lane": "air",
-   "kind": "tap",
-   "result": "perfect",
-   "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.925
   },
   {
    "t": 47.8745,
@@ -974,15 +1016,26 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.754
   },
   {
-   "t": 48.0984,
-   "lane": "air",
+   "t": 48.7701,
+   "lane": "ground",
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.867
+  },
+  {
+   "t": 48.9939,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "w": 0.923
   },
   {
    "t": 49.4417,
@@ -990,7 +1043,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.646
   },
   {
    "t": 49.6656,
@@ -998,7 +1052,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.908
   },
   {
    "t": 50.3372,
@@ -1006,7 +1061,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.829
   },
   {
    "t": 50.5611,
@@ -1014,7 +1070,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 1.083
   },
   {
    "t": 50.785,
@@ -1023,7 +1080,8 @@
    "result": "perfect",
    "t2": 52.576,
    "enemy": "star",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.509
   },
   {
    "t": 53.0238,
@@ -1031,7 +1089,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.702
   },
   {
    "t": 53.2477,
@@ -1039,7 +1098,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 1.027
   },
   {
    "t": 53.4716,
@@ -1047,7 +1107,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.848
   },
   {
    "t": 53.9193,
@@ -1055,7 +1116,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 1.347
   },
   {
    "t": 54.3671,
@@ -1063,15 +1125,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
-  },
-  {
-   "t": 54.8148,
-   "lane": "air",
-   "kind": "tap",
-   "result": "perfect",
-   "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.62
   },
   {
    "t": 55.0387,
@@ -1079,47 +1134,62 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 1.091
   },
   {
-   "t": 55.2626,
+   "t": 55.9342,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "w": 0.594
+  },
+  {
+   "t": 56.1581,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "w": 0.582
+  },
+  {
+   "t": 56.8298,
    "lane": "air",
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.765
   },
   {
-   "t": 56.382,
+   "t": 57.2775,
    "lane": "ground",
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.577
   },
   {
-   "t": 56.6059,
+   "t": 57.5014,
    "lane": "ground",
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.863
   },
   {
-   "t": 56.8298,
+   "t": 57.7253,
    "lane": "ground",
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
-  },
-  {
-   "t": 57.0536,
-   "lane": "ground",
-   "kind": "tap",
-   "result": "perfect",
-   "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.796
   },
   {
    "t": 57.9492,
@@ -1127,15 +1197,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
-  },
-  {
-   "t": 58.3969,
-   "lane": "ground",
-   "kind": "tap",
-   "result": "perfect",
-   "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 2.287
   },
   {
    "t": 58.8447,
@@ -1143,7 +1206,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.588
   },
   {
    "t": 59.2924,
@@ -1151,7 +1215,17 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.728
+  },
+  {
+   "t": 59.7402,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "w": 0.662
   },
   {
    "t": 60.188,
@@ -1159,7 +1233,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.26
   },
   {
    "t": 60.6357,
@@ -1167,7 +1242,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.873
   },
   {
    "t": 61.0835,
@@ -1175,7 +1251,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.585
   },
   {
    "t": 61.5313,
@@ -1183,7 +1260,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 2.406
   },
   {
    "t": 61.979,
@@ -1191,7 +1269,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.655
   },
   {
    "t": 62.4268,
@@ -1199,7 +1278,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.436
   },
   {
    "t": 62.8745,
@@ -1207,7 +1287,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.709
   },
   {
    "t": 65.1133,
@@ -1217,7 +1298,8 @@
    "enemy": "claw",
    "who": "chen",
    "warn": 1.791,
-   "parry": true
+   "parry": true,
+   "w": 0.631
   },
   {
    "t": 66.0089,
@@ -1225,7 +1307,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.683
   },
   {
    "t": 66.4566,
@@ -1233,7 +1316,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.542
   },
   {
    "t": 66.9044,
@@ -1241,7 +1325,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.613
   },
   {
    "t": 67.3521,
@@ -1249,7 +1334,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.372
   },
   {
    "t": 67.7999,
@@ -1257,7 +1343,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.875
   },
   {
    "t": 68.2477,
@@ -1265,7 +1352,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.509
   },
   {
    "t": 68.6954,
@@ -1274,7 +1362,8 @@
    "result": "perfect",
    "t2": 70.4865,
    "enemy": "star",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.539
   },
   {
    "t": 70.7104,
@@ -1282,7 +1371,8 @@
    "kind": "pick",
    "result": "pick",
    "enemy": "note",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.852
   },
   {
    "t": 70.9342,
@@ -1290,7 +1380,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 1.058
   },
   {
    "t": 71.1581,
@@ -1298,23 +1389,17 @@
    "kind": "pick",
    "result": "pick",
    "enemy": "note",
-   "who": "chen"
+   "who": "chen",
+   "w": 1.083
   },
   {
-   "t": 71.382,
+   "t": 71.6059,
    "lane": "ground",
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
-  },
-  {
-   "t": 71.6059,
-   "lane": "air",
-   "kind": "pick",
-   "result": "pick",
-   "enemy": "note",
-   "who": "chen"
+   "who": "chen",
+   "w": 1.101
   },
   {
    "t": 71.8298,
@@ -1322,7 +1407,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 1.821
   },
   {
    "t": 72.0536,
@@ -1330,7 +1416,8 @@
    "kind": "pick",
    "result": "pick",
    "enemy": "note",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.411
   },
   {
    "t": 72.2775,
@@ -1338,7 +1425,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 1.88
   },
   {
    "t": 72.7253,
@@ -1346,7 +1434,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.437
   },
   {
    "t": 73.173,
@@ -1354,7 +1443,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.524
   },
   {
    "t": 73.6208,
@@ -1362,7 +1452,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.553
   },
   {
    "t": 75.8596,
@@ -1372,7 +1463,8 @@
    "enemy": "claw",
    "who": "chen",
    "warn": 1.791,
-   "parry": true
+   "parry": true,
+   "w": 0.308
   },
   {
    "t": 76.7551,
@@ -1380,7 +1472,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.623
   },
   {
    "t": 77.2029,
@@ -1388,7 +1481,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.948
   },
   {
    "t": 77.6507,
@@ -1396,31 +1490,35 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
-  },
-  {
-   "t": 78.0984,
-   "lane": "ground",
-   "kind": "tap",
-   "result": "perfect",
-   "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.835
   },
   {
    "t": 78.5462,
-   "lane": "ground",
-   "kind": "tap",
-   "result": "perfect",
-   "enemy": "bullet",
-   "who": "chen"
-  },
-  {
-   "t": 78.9939,
    "lane": "air",
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.902
+  },
+  {
+   "t": 78.7701,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "w": 1.176
+  },
+  {
+   "t": 79.4417,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "bullet",
+   "who": "chen",
+   "w": 0.568
   },
   {
    "t": 79.8895,
@@ -1428,7 +1526,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.366
   },
   {
    "t": 80.3372,
@@ -1436,7 +1535,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 0.51
   },
   {
    "t": 80.785,
@@ -1444,7 +1544,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "bullet",
-   "who": "chen"
+   "who": "chen",
+   "w": 1.027
   },
   {
    "t": 81.2327,
@@ -1455,7 +1556,8 @@
    "hits": 22,
    "enemy": "boss",
    "who": "chen",
-   "boss_ko": true
+   "boss_ko": true,
+   "w": 0.698
   },
   {
    "t": 98.4716,
@@ -1463,7 +1565,8 @@
    "kind": "pick",
    "result": "pick",
    "enemy": "note",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.965
   },
   {
    "t": 98.6954,
@@ -1471,7 +1574,8 @@
    "kind": "pick",
    "result": "pick",
    "enemy": "note",
-   "who": "tang"
+   "who": "tang",
+   "w": 1.16
   },
   {
    "t": 98.9193,
@@ -1479,7 +1583,8 @@
    "kind": "pick",
    "result": "pick",
    "enemy": "note",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.701
   },
   {
    "t": 99.1432,
@@ -1488,15 +1593,8 @@
    "result": "perfect",
    "t2": 100.9342,
    "enemy": "star",
-   "who": "tang"
-  },
-  {
-   "t": 101.382,
-   "lane": "air",
-   "kind": "tap",
-   "result": "perfect",
-   "enemy": "mob",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.864
   },
   {
    "t": 101.8298,
@@ -1504,7 +1602,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "mob",
-   "who": "tang"
+   "who": "tang",
+   "w": 1.019
   },
   {
    "t": 102.2775,
@@ -1512,15 +1611,26 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "mob",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.89
   },
   {
-   "t": 102.7253,
-   "lane": "ground",
+   "t": 102.5014,
+   "lane": "air",
    "kind": "tap",
    "result": "perfect",
    "enemy": "mob",
-   "who": "tang"
+   "who": "tang",
+   "w": 1.327
+  },
+  {
+   "t": 102.7253,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "mob",
+   "who": "tang",
+   "w": 1.924
   },
   {
    "t": 103.6208,
@@ -1528,7 +1638,8 @@
    "kind": "spike",
    "result": "pass",
    "enemy": "spike",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.62
   },
   {
    "t": 104.9641,
@@ -1536,7 +1647,8 @@
    "kind": "heart",
    "result": "pick",
    "enemy": "heart",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.563
   },
   {
    "t": 105.8596,
@@ -1544,7 +1656,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "mob",
-   "who": "tang"
+   "who": "tang",
+   "w": 1.149
   },
   {
    "t": 106.0835,
@@ -1552,7 +1665,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "mob",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.706
   },
   {
    "t": 106.3074,
@@ -1561,7 +1675,8 @@
    "result": "perfect",
    "enemy": "flame",
    "who": "tang",
-   "double": true
+   "double": true,
+   "w": 1.059
   },
   {
    "t": 106.3074,
@@ -1570,15 +1685,8 @@
    "result": "perfect",
    "enemy": "flame",
    "who": "tang",
-   "double": true
-  },
-  {
-   "t": 106.7551,
-   "lane": "ground",
-   "kind": "tap",
-   "result": "perfect",
-   "enemy": "flame",
-   "who": "tang"
+   "double": true,
+   "w": 1.059
   },
   {
    "t": 107.2029,
@@ -1586,7 +1694,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 1.002
   },
   {
    "t": 107.6507,
@@ -1594,15 +1703,17 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.616
   },
   {
-   "t": 108.5462,
-   "lane": "air",
+   "t": 108.0984,
+   "lane": "ground",
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.667
   },
   {
    "t": 108.7701,
@@ -1610,15 +1721,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
-  },
-  {
-   "t": 108.9939,
-   "lane": "air",
-   "kind": "tap",
-   "result": "perfect",
-   "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.737
   },
   {
    "t": 109.2178,
@@ -1626,23 +1730,35 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.72
+  },
+  {
+   "t": 109.4417,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "w": 0.731
+  },
+  {
+   "t": 109.6656,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "w": 0.739
   },
   {
    "t": 109.8895,
-   "lane": "ground",
+   "lane": "air",
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
-  },
-  {
-   "t": 110.3372,
-   "lane": "ground",
-   "kind": "tap",
-   "result": "perfect",
-   "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 1.201
   },
   {
    "t": 110.785,
@@ -1650,7 +1766,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.638
   },
   {
    "t": 111.2327,
@@ -1658,7 +1775,28 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.701
+  },
+  {
+   "t": 111.6805,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "double": true,
+   "w": 0.452
+  },
+  {
+   "t": 111.6805,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "double": true,
+   "w": 0.452
   },
   {
    "t": 112.1283,
@@ -1667,7 +1805,8 @@
    "result": "perfect",
    "enemy": "flame",
    "who": "tang",
-   "double": true
+   "double": true,
+   "w": 0.8
   },
   {
    "t": 112.1283,
@@ -1676,7 +1815,8 @@
    "result": "perfect",
    "enemy": "flame",
    "who": "tang",
-   "double": true
+   "double": true,
+   "w": 0.8
   },
   {
    "t": 112.576,
@@ -1685,7 +1825,8 @@
    "result": "perfect",
    "enemy": "flame",
    "who": "tang",
-   "double": true
+   "double": true,
+   "w": 0.84
   },
   {
    "t": 112.576,
@@ -1694,7 +1835,8 @@
    "result": "perfect",
    "enemy": "flame",
    "who": "tang",
-   "double": true
+   "double": true,
+   "w": 0.84
   },
   {
    "t": 114.8148,
@@ -1704,15 +1846,8 @@
    "enemy": "breath",
    "who": "tang",
    "warn": 1.791,
-   "miss": "knock"
-  },
-  {
-   "t": 115.7104,
-   "lane": "air",
-   "kind": "tap",
-   "result": "perfect",
-   "enemy": "flame",
-   "who": "tang"
+   "miss": "knock",
+   "w": 0.692
   },
   {
    "t": 115.9342,
@@ -1720,7 +1855,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.786
   },
   {
    "t": 116.1581,
@@ -1728,7 +1864,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.485
   },
   {
    "t": 116.382,
@@ -1736,7 +1873,17 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.529
+  },
+  {
+   "t": 116.6059,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "w": 1.364
   },
   {
    "t": 117.0536,
@@ -1747,7 +1894,8 @@
    "hits": 22,
    "enemy": "bigflame",
    "who": "tang",
-   "miss": "jam"
+   "miss": "jam",
+   "w": 0.619
   },
   {
    "t": 122.4268,
@@ -1755,15 +1903,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
-  },
-  {
-   "t": 122.8745,
-   "lane": "air",
-   "kind": "tap",
-   "result": "perfect",
-   "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.876
   },
   {
    "t": 123.0984,
@@ -1771,15 +1912,26 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 1.186
   },
   {
-   "t": 123.3223,
-   "lane": "air",
+   "t": 123.9939,
+   "lane": "ground",
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 1.115
+  },
+  {
+   "t": 124.2178,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "w": 1.248
   },
   {
    "t": 124.6656,
@@ -1787,7 +1939,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.625
   },
   {
    "t": 125.1133,
@@ -1795,7 +1948,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.871
   },
   {
    "t": 125.5611,
@@ -1803,7 +1957,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 1.048
   },
   {
    "t": 126.0089,
@@ -1813,15 +1968,8 @@
    "t2": 129.1432,
    "enemy": "flame",
    "who": "tang",
-   "miss": "soaked"
-  },
-  {
-   "t": 129.591,
-   "lane": "ground",
-   "kind": "tap",
-   "result": "perfect",
-   "enemy": "flame",
-   "who": "tang"
+   "miss": "soaked",
+   "w": 0.832
   },
   {
    "t": 130.0387,
@@ -1829,23 +1977,35 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.818
   },
   {
-   "t": 130.2626,
-   "lane": "air",
+   "t": 130.9342,
+   "lane": "ground",
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.853
   },
   {
-   "t": 130.4865,
-   "lane": "air",
+   "t": 131.1581,
+   "lane": "ground",
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.697
+  },
+  {
+   "t": 131.382,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "w": 0.777
   },
   {
    "t": 131.8298,
@@ -1853,7 +2013,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.511
   },
   {
    "t": 132.2775,
@@ -1861,7 +2022,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.456
   },
   {
    "t": 132.7253,
@@ -1869,7 +2031,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.599
   },
   {
    "t": 133.173,
@@ -1877,7 +2040,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 1.058
   },
   {
    "t": 133.3969,
@@ -1885,31 +2049,17 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
-  },
-  {
-   "t": 133.6208,
-   "lane": "ground",
-   "kind": "tap",
-   "result": "perfect",
-   "enemy": "flame",
-   "who": "tang"
-  },
-  {
-   "t": 133.8447,
-   "lane": "ground",
-   "kind": "tap",
-   "result": "perfect",
-   "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.632
   },
   {
    "t": 134.0686,
-   "lane": "ground",
+   "lane": "air",
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.437
   },
   {
    "t": 134.9641,
@@ -1918,7 +2068,8 @@
    "result": "miss",
    "enemy": "claw_big",
    "who": "tang",
-   "miss": "sit"
+   "miss": "sit",
+   "w": 0.548
   },
   {
    "t": 138.9939,
@@ -1926,7 +2077,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.429
   },
   {
    "t": 139.4417,
@@ -1934,7 +2086,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.413
   },
   {
    "t": 139.8895,
@@ -1942,7 +2095,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.774
   },
   {
    "t": 140.785,
@@ -1950,7 +2104,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 1.074
   },
   {
    "t": 141.0089,
@@ -1958,15 +2113,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
-  },
-  {
-   "t": 141.2327,
-   "lane": "ground",
-   "kind": "tap",
-   "result": "perfect",
-   "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 1.117
   },
   {
    "t": 141.6805,
@@ -1974,7 +2122,17 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 1.306
+  },
+  {
+   "t": 141.9044,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "w": 1.15
   },
   {
    "t": 142.1283,
@@ -1982,15 +2140,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
-  },
-  {
-   "t": 142.576,
-   "lane": "ground",
-   "kind": "tap",
-   "result": "perfect",
-   "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 2.113
   },
   {
    "t": 143.0238,
@@ -1998,7 +2149,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 1.013
   },
   {
    "t": 143.4716,
@@ -2006,15 +2158,17 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 1.691
   },
   {
-   "t": 144.3671,
-   "lane": "air",
+   "t": 143.9193,
+   "lane": "ground",
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 1.414
   },
   {
    "t": 144.591,
@@ -2022,15 +2176,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
-  },
-  {
-   "t": 144.8148,
-   "lane": "air",
-   "kind": "tap",
-   "result": "perfect",
-   "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.927
   },
   {
    "t": 145.0387,
@@ -2038,7 +2185,26 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.696
+  },
+  {
+   "t": 145.2626,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "w": 1.217
+  },
+  {
+   "t": 145.4865,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "w": 0.718
   },
   {
    "t": 145.7104,
@@ -2047,7 +2213,8 @@
    "result": "perfect",
    "enemy": "flame",
    "who": "tang",
-   "double": true
+   "double": true,
+   "w": 0.734
   },
   {
    "t": 145.7104,
@@ -2056,15 +2223,8 @@
    "result": "perfect",
    "enemy": "flame",
    "who": "tang",
-   "double": true
-  },
-  {
-   "t": 146.1581,
-   "lane": "ground",
-   "kind": "tap",
-   "result": "perfect",
-   "enemy": "flame",
-   "who": "tang"
+   "double": true,
+   "w": 0.734
   },
   {
    "t": 146.382,
@@ -2072,15 +2232,26 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.99
   },
   {
-   "t": 146.6059,
+   "t": 147.0536,
    "lane": "ground",
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 1.177
+  },
+  {
+   "t": 147.2775,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "w": 1.078
   },
   {
    "t": 147.9492,
@@ -2088,7 +2259,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.641
   },
   {
    "t": 148.173,
@@ -2096,7 +2268,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 1.442
   },
   {
    "t": 148.3969,
@@ -2104,7 +2277,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.74
   },
   {
    "t": 148.8447,
@@ -2112,7 +2286,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 1.017
   },
   {
    "t": 149.2924,
@@ -2121,15 +2296,8 @@
    "result": "perfect",
    "t2": 151.0835,
    "enemy": "star",
-   "who": "tang"
-  },
-  {
-   "t": 151.3074,
-   "lane": "ground",
-   "kind": "tap",
-   "result": "perfect",
-   "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.978
   },
   {
    "t": 151.5313,
@@ -2137,7 +2305,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.743
   },
   {
    "t": 151.7551,
@@ -2145,23 +2314,37 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.737
   },
   {
-   "t": 151.979,
+   "t": 152.4268,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "w": 0.722
+  },
+  {
+   "t": 152.6507,
+   "lane": "air",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "double": true,
+   "w": 0.861
+  },
+  {
+   "t": 152.6507,
    "lane": "ground",
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
-  },
-  {
-   "t": 153.3223,
-   "lane": "ground",
-   "kind": "tap",
-   "result": "perfect",
-   "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "double": true,
+   "w": 0.861
   },
   {
    "t": 153.5462,
@@ -2169,7 +2352,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.82
   },
   {
    "t": 153.7701,
@@ -2177,7 +2361,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.72
   },
   {
    "t": 154.2178,
@@ -2185,15 +2370,17 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.828
   },
   {
-   "t": 154.6656,
+   "t": 154.4417,
    "lane": "ground",
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.973
   },
   {
    "t": 155.1133,
@@ -2201,7 +2388,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.727
   },
   {
    "t": 155.3372,
@@ -2209,7 +2397,8 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 0.833
   },
   {
    "t": 155.5611,
@@ -2217,7 +2406,17 @@
    "kind": "tap",
    "result": "perfect",
    "enemy": "flame",
-   "who": "tang"
+   "who": "tang",
+   "w": 1.123
+  },
+  {
+   "t": 156.0089,
+   "lane": "ground",
+   "kind": "tap",
+   "result": "perfect",
+   "enemy": "flame",
+   "who": "tang",
+   "w": 0.857
   },
   {
    "t": 156.4566,
@@ -2227,7 +2426,8 @@
    "t2": 159.591,
    "hits": 14,
    "enemy": "dragon",
-   "who": "tang"
+   "who": "tang",
+   "w": 1.089
   }
  ],
  "gain": 0.785,
