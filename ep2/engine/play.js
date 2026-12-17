@@ -8,7 +8,7 @@
   const BASE = '../';
   const Q = new URLSearchParams(location.search);
   const OFFSET = (+Q.get('offset') || 0) / 1000;          // 手动校准：?offset=毫秒（正数 = 判定往后挪）
-  const PERFECT = 0.06, GREAT = 0.12, WINDOW = 0.16;   // 12-15 放宽一点（原 0.05 / 0.10 / 0.13）
+  let PERFECT = 0.06, GREAT = 0.12, WINDOW = 0.16;   // 12-15 放宽一点（原 0.05 / 0.10 / 0.13）
 
   // ---------- 先把画布铺满窗口（16:9，加载界面也要缩放），视频叠在同一位置 ----------
   const stage = document.createElement('div'); stage.style.cssText = 'position:fixed;left:0;top:0';
@@ -74,7 +74,7 @@
   function applyVol() {
     MUS.gain.value = 0.75 * VOL.bgm * ((typeof C !== 'undefined' && C && C.gain) || 1);
     SFXB.gain.value = 0.6 * VOL.sfx; SWING.gain.value = 0.25 * VOL.sfx; VOX.gain.value = 1.1 * VOL.vox; window.__bgDim = VOL.dim;
-    SPEED = 1000 * VOL.speed;   // 音符速度：0.5–1.6 倍，1.0 = 1000 px/s
+    SPEED = 1000 * VOL.speed * (window.__dspeed || 1);   // 12-17：简单 / 普通再降速，非音游玩家看得过来   // 音符速度：0.5–1.6 倍，1.0 = 1000 px/s
     localStorage.setItem('ep2_vol', JSON.stringify(VOL));
   }
   applyVol();
@@ -107,11 +107,13 @@
     { id: 'dnb_speed', title: 'Drum and Bass Speed', bpm: 150, len: '2:34', tag: '新曲', lv: [3, 6, 9], bg: 'wuling_city', who: ['tang'], file: 'cands/drum-n-bass-drum-and-bass-speed-151761.mp3', gain: 0.61, pv: 39.657, bar: 1.6 },
     { id: 'jp_boss', title: 'Japanese Boss Battle', bpm: 134, len: '2:54', tag: '新曲', lv: [2, 5, 9], bg: 'qingbo_night', who: ['chen', 'tang'], file: 'cands/video-games-japanese-gaming-boss-battle-music-624650.mp3', gain: 0.785, pv: 43.62, bar: 1.791 },
   ];
-  const DIFFS = [{ id: 'easy', name: '简单', col: '#3dd68c', desc: '只在拍点上出怪，没有双押' },
-                 { id: 'normal', name: '普通', col: '#ff8a3d', desc: '有八分音符和双押，密度约困难的 2/3' },
+  const DSPEED = [0.7, 0.85, 1.0];                                  // 各难度的音符速度倍率（再乘设置里的“音符速度”）
+  const DWIN = [[0.075, 0.14, 0.19], [0.065, 0.13, 0.17], [0.06, 0.12, 0.16]];   // 判定窗：完美 / 良好 / 能打到
+  const DIFFS = [{ id: 'easy', name: '简单', col: '#3dd68c', desc: '慢速、只在拍点上出怪，开局有教程' },
+                 { id: 'normal', name: '普通', col: '#ff8a3d', desc: '有八分音符和双押，开局有教程' },
                  { id: 'hard', name: '困难', col: '#ff3f6c', desc: '成片原版谱面：十六分、长按时另一轨也要打' }];
   let songIdx = Math.max(0, SONGS.findIndex(x => x.id === (Q.get('song') || localStorage.getItem('ep2_song'))));
-  let diffIdx = Math.max(0, DIFFS.findIndex(x => x.id === (Q.get('diff') || localStorage.getItem('ep2_diff') || 'hard')));
+  let diffIdx = Math.max(0, DIFFS.findIndex(x => x.id === (Q.get('diff') || localStorage.getItem('ep2_diff') || 'easy')));
   let MILE = [];
   // ---------- 出场顺序（选人画面按 Enter 时显示的角色先上） ----------
   // 汤汤先上：剧本台词按原时间换成对调后的版本；连击台词由当时的“灵体”搭档来喊
@@ -200,7 +202,8 @@
     const S = SONGS[songIdx], D = DIFFS[diffIdx]; ASSETS_OK = false;
     localStorage.setItem('ep2_song', S.id); localStorage.setItem('ep2_diff', D.id);
     C = await (await fetch(`charts/${S.id}_${D.id}.json`)).json();
-    C.title = S.title; C.level = S.lv[diffIdx]; C.diffName = D.name; applyVol();
+    C.title = S.title; C.level = S.lv[diffIdx]; C.diffName = D.name; [PERFECT, GREAT, WINDOW] = DWIN[diffIdx]; window.__dspeed = DSPEED[diffIdx]; applyVol();
+    TUT = { seen: {} };
     for (const n of C.notes) { delete n.result; delete n.miss; delete n.jt; n.presses = 0; }
     C.notes.forEach((n, i) => n.i = i);
     C.voice = C.voice.filter(v => !v.miss);
@@ -401,7 +404,7 @@
     await prepareSong(); setupPractice(first); await assets; start(PR_T0);
   }
   function practiceHud(t) {
-    text(TOUCH ? '练习场 · 上半屏 = 上　下半屏 = 下　上下一起按 = 范围攻击' : '练习场 · ↑ 跳 / 空中攻击　↓ 地面攻击（在空中按 ↓ = 下劈）　↑↓ 一起 = 范围攻击　T 换人　Esc 退出',
+    text(TOUCH ? '练习场 · 左半屏 = 上　右半屏 = 下　两边一起按 = 范围攻击' : '练习场 · ↑ 跳 / 空中攻击　↓ 地面攻击（在空中按 ↓ = 下劈）　↑↓ 一起 = 范围攻击　T 换人　Esc 退出',
       W / 2, 150, 34, '#ffe14d', '#3a0a7a', 6);
     const [x, y, w, h] = PR_CHIP; g.save(); g.fillStyle = 'rgba(20,6,60,.7)'; g.strokeStyle = '#ffe14d'; g.lineWidth = 3; g.beginPath(); g.roundRect(x, y, w, h, 32); g.fill(); g.stroke(); g.restore();
     text((TOUCH ? '敌人：' : '敌人（M 切换）：') + PR_MODES[prMode][1], x + w / 2, y + h / 2, 32, '#fff', '#3a0a7a', 5);
@@ -572,6 +575,9 @@
     const el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen;
     try { const p = rq && rq.call(el, { navigationUI: 'hide' }); p && p.then && p.then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); } catch (e) {}
   }
+  // 浏览器要等玩家先操作一次才让放声音：第一次按键 / 点屏幕时解锁（手机顺便全屏）
+  const unlock = () => { AC.resume(); goFullscreen(); if (AC.state === 'running') { removeEventListener('pointerdown', unlock, true); removeEventListener('keydown', unlock, true); } };
+  addEventListener('pointerdown', unlock, true); addEventListener('keydown', unlock, true);
   function begin() { goFullscreen(); AC.resume();
     if (Q.has('practice')) { startPractice(Q.get('first') === 'tang' ? 'tang' : 'chen'); return; }
     if (FROM_Q || Q.get('song')) { prepareSong().then(() => FROM_Q ? (phase = 'wait', assets.then(() => { if (Q.get('first')) applyOrder(Q.get('first')); start(FROM_Q); })) : enterSelect()); phase = 'wait'; }
@@ -719,6 +725,7 @@
   function titleScreen(tt) {
     window.drawFrame(0.4);
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = 'rgba(10,5,30,.72)'; g.fillRect(0, 0, W, H);
+    text('加载中…', W / 2, H / 2, 72, '#fff', '#3a0636', 10); return;
     text('终末地 × 喵斯快跑　第 2 集', W / 2, 300, 80, '#fff', '#3a0636', 10);
     text('汤汤 & 陈千语 vs 聂菲斯', W / 2, 400, 56, '#ffd84d', '#3a0636', 8);
     const p = 1 + 0.05 * Math.sin(tt * 5);
@@ -727,8 +734,9 @@
       text('左手按左半屏 ＝ 上（空中）　　右手按右半屏 ＝ 下（地面）', W / 2, 760, 44, '#fff', '#3a0636', 6);
       text('连打时狂点　　右上角暂停　　选人界面可开无敌模式', W / 2, 840, 36, '#cfc6ff', '#3a0636', 5);
     } else {
-      text(`${keysText('air')} ＝ 上（空中）　　${keysText('ground')} ＝ 下（地面）　　连打时随便狂按`, W / 2, 760, 40, '#fff', '#3a0636', 6);
-      text('Esc / P 暂停　　R 重开　　G 无敌模式　　选人界面按 C 改键　　判定偏了可在网址后加 &offset=毫秒', W / 2, 830, 32, '#cfc6ff', '#3a0636', 5);
+      text(`左手 ${kname('air')} ＝ 打上面　　右手 ${kname('ground')} ＝ 打下面`, W / 2, 740, 52, '#fff', '#3a0636', 7);
+      text(`（也可以用 ${keysText('air')} / ${keysText('ground')}）　　连打时随便狂按`, W / 2, 800, 30, '#cfc6ff', '#3a0636', 5);
+      text('Esc / P 暂停　　R 重开　　G 无敌模式　　选人界面按 C 改键　　判定偏了可在网址后加 &offset=毫秒', W / 2, 860, 32, '#cfc6ff', '#3a0636', 5);
     }
   }
   function loadBar() {   // 选人画面底部：后台还在下载时显示进度
@@ -750,6 +758,56 @@
     songIdx = (songIdx + dir + SONGS.length) % SONGS.length; carO += dir;
     bgPrev = SONGS[(songIdx - dir + SONGS.length) % SONGS.length].bg; bgSw = performance.now();
     play(SFX.whoosh, AC.currentTime, SWING);
+  }
+  // ---------- 新手教程（简单 / 普通）：开局标出 F / J，特殊音符第一次出现时说明一次 ----------
+  let TUT = { seen: {} };
+  function kname(l) { return TOUCH ? (l === 'air' ? '点左半屏' : '点右半屏') : (BIND[l][0] || (l === 'air' ? 'ArrowUp' : 'ArrowDown')).replace(/^Key|^Digit/, '').replace('ArrowUp', '↑').replace('ArrowDown', '↓'); }
+  function keycap(x, y, l, s = 1, glow = 0) {
+    const k = kname(l), w = (TOUCH ? 190 : 86) * s, h = 86 * s;
+    g.save(); g.translate(x, y);
+    if (glow) { g.shadowColor = '#ffe14d'; g.shadowBlur = 30 * glow; }
+    g.fillStyle = '#fff'; g.strokeStyle = '#3a0a7a'; g.lineWidth = 7 * s;
+    g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, 16 * s); g.fill(); g.stroke(); g.restore();
+    text(k, x, y + 3 * s, (TOUCH ? 40 : 58) * s, '#3a0a7a', '#fff', 0);
+  }
+  function tutorial(t) {
+    const tapsHit = C.notes.reduce((a, n) => a + (n.kind === 'tap' && (n.result === 'perfect' || n.result === 'great') ? 1 : 0), 0);
+    const intro = t < C.scenes[1].t1 + 4 && tapsHit < 10;
+    if (intro) {
+      // 底部常驻提示 + 判定圈左边的键帽
+      const p = 0.5 + 0.5 * Math.sin(t * 6);
+      const BY = 830, KW = TOUCH ? 100 : 0;   // 放在地面上、血条上方
+      g.fillStyle = 'rgba(20,8,50,0.72)'; g.beginPath(); g.roundRect(W / 2 - 520 - KW, BY - 55, 1040 + 2 * KW, 110, 30); g.fill();
+      keycap(W / 2 - 400 - KW / 2, BY, 'air', 0.8); text('打上面的怪', W / 2 - 215, BY + 2, 44, '#fff', '#3a0a7a', 6);
+      keycap(W / 2 + 120 - KW / 2, BY, 'ground', 0.8); text('打下面的怪', W / 2 + 305 + KW / 2, BY + 2, 44, '#fff', '#3a0a7a', 6);
+      // 前几个怪头顶标出要按的键，最近的那个键帽发光
+      let first = true;
+      for (const n of C.notes) {
+        if (n.t < t - 0.05 || n.result || !(n.kind === 'tap' || n.kind === 'hold')) continue;
+        if (n.t > t + 2.2) break;
+        const x = window.noteX(n, t); if (x > W + 60) continue;
+        if (n.double) { keycap(x - 55, LANE.air - 120, 'air', 0.7, first ? p : 0); keycap(x + 55, LANE.air - 120, 'ground', 0.7, first ? p : 0); }
+        else keycap(x, LANE[n.lane] - 120, n.lane, 0.8, first ? p : 0);
+        first = false;
+      }
+    }
+    // 特殊音符第一次出现：提前 2 秒弹说明，到它结束为止
+    const TIPS = [
+      [n => n.kind === 'spike', () => ['地刺打不掉！', `按 ${kname('air')} 跳过去`]],
+      [n => n.kind === 'hold', n => ['长条音符', `按住 ${kname(n.lane)} 不放，到尾巴再松开`]],
+      [n => n.kind === 'mash', () => ['连打！', `狂按 ${kname('air')} 或 ${kname('ground')}`]],
+      [n => n.kind === 'dodge' && n.parry, n => ['红色预警', `看准时机按 ${kname(n.lane)} 把爪子打掉`]],
+      [n => n.kind === 'tap' && n.double, () => ['上下两个一起来', `${kname('air')} 和 ${kname('ground')} 一起按`]],
+    ];
+    for (const [i, [is, say]] of TIPS.entries()) {
+      const n = TUT.seen[i] ?? (TUT.seen[i] = C.notes.find(is) || null);
+      if (!n || t < n.t - 2.2 || t > (n.t2 || n.t) + 0.3) continue;
+      const [a, b] = say(n), q = Math.min(1, (t - n.t + 2.2) / 0.2);
+      g.save(); g.globalAlpha = q;
+      g.fillStyle = 'rgba(20,8,50,0.8)'; g.beginPath(); g.roundRect(W / 2 - 430, 150, 860, 150, 30); g.fill();
+      text(a, W / 2, 200, 46, '#ffe14d', '#3a0a7a', 6); text(b, W / 2, 262, 40, '#fff', '#3a0a7a', 6);
+      g.restore(); break;
+    }
   }
   function setDiff(i) { if (i === diffIdx) return; diffIdx = i; play(SFX.pick, AC.currentTime, SFXB); }
   function coverImg(img, x, y, w, h, fx = 0.5, fy = 0.5) {   // 按比例裁满（object-fit: cover）
@@ -969,7 +1027,7 @@
     fpsN++; if (ts - fpsT > 1000) { window.__fps = fpsN; fpsN = 0; fpsT = ts; }
     const pr = portrait(); rotateHint(pr);
     if (pr) { if (phase === 'game') pauseGame(); requestAnimationFrame(loop); return; }
-    if (phase === 'title') titleScreen(ts / 1000);
+    if (phase === 'title') { begin(); titleScreen(ts / 1000); }   // 12-17：不要开头的“按任意键”界面，加载好直接进选歌
     else if (phase === 'songs') { songsScreen(ts / 1000); songPreview(); }
     else if (phase === 'select') { const c = selClock(); window.__sel.clock = c; window.drawFrame(1.0); g.setTransform(1, 0, 0, 1, 0, 0); selectHint(c); godBtn(); if (!TOUCH) keysBtn(); loadBar(); }
     else if (phase === 'settings') {
@@ -984,7 +1042,7 @@
       const sc = sceneAt(t);
       if (['run', 'boss1', 'boss2'].includes(sc.id)) {
         pauseBtn(); if (TOUCH) vButtons();
-        if (PRACTICE) practiceHud(t);
+        if (PRACTICE) practiceHud(t); else if (diffIdx < 2) tutorial(t);
         const st = stateAt(t); comboVoices(t, st.combo);
         if (!AUTOPLAY && !GOD && !PRACTICE && (st.hp.chen <= 0 || st.hp.tang <= 0)) fail(t, st);
         if (GOD) text('无敌模式', 120, 178, 28, '#ffe14d', '#1a0b3d', 5);
