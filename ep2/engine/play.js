@@ -26,14 +26,15 @@
     g.fillStyle = '#3a1670'; g.fillRect(560, 600, 800, 24);
     g.fillStyle = '#ff5fc8'; g.fillRect(560, 600, 800 * f, 24);
     if (preTxt) text(preTxt, W / 2, 690, 36, '#cfc6ff', '#3a0636', 5);
-    text('第一次打开要下载全部资源，之后不会再中途加载', W / 2, 780, 30, '#8f86c8', '#120a35', 4); };
+    text('第一次打开要下载全部资源（约 50 MB），之后从缓存读取，很快', W / 2, 780, 30, '#8f86c8', '#120a35', 4); };
   let readyDone = false;
   const prog = () => { if (readyDone) return; drawLoading(); requestAnimationFrame(prog); };
   prog();
   // 网页版有资源清单：进标题前把全部资源（音乐、台词、过场视频、动画图集、谱面）一次下进内存，之后都从内存取
   const PRE = new Map();
   const abs = u => new URL(u, location.href).href;
-  window.__pre = u => PRE.get(abs(u)) ?? u;
+  const V = u => (window.__Vu ? window.__Vu(u) : u);   // 网页版加版本号（?v=内容哈希），配合一年的缓存
+  window.__pre = u => PRE.get(abs(u)) ?? V(u);
   const preload = (async () => {
     let man; try { const r = await fetch('manifest.json'); if (!r.ok) return; man = await r.json(); } catch (e) { return; }
     const tot = man.reduce((a, x) => a + x[1], 0); let got = 0;
@@ -42,7 +43,7 @@
       const url = abs('../' + path); let n = 0;
       for (let tries = 0; tries < 3; tries++) {
         try {
-          const r = await fetch(url); if (!r.ok) throw 0;
+          const r = await fetch(V(url)); if (!r.ok) throw 0;
           const rd = r.body.getReader(), parts = [];
           for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; got += value.length; upd(); }
           const blob = new Blob(parts, { type: r.headers.get('content-type') || '' });
@@ -81,12 +82,12 @@
   // 网页版把台词 / 过场音频转成 mp3（window.AUDIO_MP3）；打击音效保留 wav（mp3 开头有几十毫秒空白）
   const aurl = url => window.AUDIO_MP3 && !url.includes('/sfx/') ? url.replace(/\.wav$/, '.mp3') : url;
   const getBuf = async url => { const ab = PRE.get(abs(aurl(url)));   // 预下载过的直接解码（复制一份，decode 会把原件转移走）
-    return AC.decodeAudioData(ab ? ab.slice(0) : await (await fetch(aurl(url))).arrayBuffer()); };
+    return AC.decodeAudioData(ab ? ab.slice(0) : await (await fetch(V(aurl(url)))).arrayBuffer()); };
   let loaded = 0, total = 0;
   const track = p => { total++; return p.then(x => { loaded++; return x; }); };
   const SFX_NAMES = ['hit_chen_air', 'hit_chen_ground', 'hit_tang_air', 'hit_tang_ground', 'miss', 'pick', 'heart', 'whoosh'];
   const TEASE_FILES = ['chen_ouch', 'tang_slow', 'tang_wa', 'chen_blown', 'tang_jam', 'chen_jam', 'chen_soaked', 'chen_sit', 'tang_again', 'chen_again'];
-  const cfg0 = await (await fetch(BASE + 'video/cutscene/cuts.json')).json().catch(() => ({}));
+  const cfg0 = await (await fetch(V(BASE + 'video/cutscene/cuts.json'))).json().catch(() => ({}));
   let music = null, SFX = {}, TEASE = {}, csAud = [null, null, null], ASSETS_OK = false;
   // 公共资源（和选哪首歌无关）：打击音效、吐槽台词、过场音频、开局动画（base / select），进标题就开始在后台下
   const imgL0 = window.__load.done, imgT0 = window.__load.total;
@@ -652,6 +653,7 @@
     e.preventDefault();
     const r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
     if (phase === 'title') { begin(); return; }
+    { const p = fsPos(); if (p && FS_OK() && Math.hypot(x - p.x, y - p.y) < 64) { goFullscreen(); return; } }
     if (phase === 'game' && PRACTICE && inR(x, y, PR_CHIP)) { practiceMode(1); return; }
     if (phase === 'songs') {
       if (inR(x, y, SET_BTN)) { openSettings('songs'); return; }
@@ -761,9 +763,9 @@
   }
   // ---------- 新手教程（简单 / 普通）：开局标出 F / J，特殊音符第一次出现时说明一次 ----------
   let TUT = { seen: {} };
-  function kname(l) { return TOUCH ? (l === 'air' ? '点左半屏' : '点右半屏') : (BIND[l][0] || (l === 'air' ? 'ArrowUp' : 'ArrowDown')).replace(/^Key|^Digit/, '').replace('ArrowUp', '↑').replace('ArrowDown', '↓'); }
+  function kname(l) { return TOUCH ? (l === 'air' ? '左边' : '右边') : (BIND[l][0] || (l === 'air' ? 'ArrowUp' : 'ArrowDown')).replace(/^Key|^Digit/, '').replace('ArrowUp', '↑').replace('ArrowDown', '↓'); }
   function keycap(x, y, l, s = 1, glow = 0) {
-    const k = kname(l), w = (TOUCH ? 190 : 86) * s, h = 86 * s;
+    const k = kname(l), w = (TOUCH ? 120 : 86) * s, h = 86 * s;
     g.save(); g.translate(x, y);
     if (glow) { g.shadowColor = '#ffe14d'; g.shadowBlur = 30 * glow; }
     g.fillStyle = '#fff'; g.strokeStyle = '#3a0a7a'; g.lineWidth = 7 * s;
@@ -959,6 +961,20 @@
     const S = window.__sel; if (S && S.goT == null && orderReady()) { const nm = S.cur === 'tang' ? '汤汤' : '陈千语', pt = S.cur === 'tang' ? '陈千语' : '汤汤';
       g.save(); g.globalAlpha = clamp((c - 0.6) / 0.4, 0, 1); text(`${nm} 先上场 · ${pt} 后半场接力`, 1500, 905, 40, '#ffe14d', '#3a0a7a', 7); g.restore(); }
   }
+  // 全屏按钮（12-17）：只在触屏、浏览器支持、还没全屏时出现。iPhone 的 Safari 不支持网页全屏，按钮不显示
+  const FS_OK = () => { const d = document, el = d.documentElement;
+    return TOUCH && !d.fullscreenElement && !d.webkitFullscreenElement && !!(el.requestFullscreen || el.webkitRequestFullscreen); };
+  const fsPos = () => phase === 'songs' ? { x: W - 80, y: 190 } : phase === 'game' && ['run', 'boss1', 'boss2'].includes(sceneAt(now()).id) ? { x: PB.x - 120, y: PB.y } : null;
+  function fsBtn() {
+    const p = fsPos(); if (!p || !FS_OK()) return;
+    const { x, y } = p, r = 44, a = 15, b = 7;
+    g.save(); g.globalAlpha = 0.85; g.fillStyle = 'rgba(20,8,50,.55)'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    g.lineWidth = 5; g.strokeStyle = '#fff'; g.stroke();
+    g.lineWidth = 6; g.lineCap = 'round'; g.beginPath();
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {   // 四个角的折线
+      g.moveTo(x + sx * a, y + sy * (a - b)); g.lineTo(x + sx * a, y + sy * a); g.lineTo(x + sx * (a - b), y + sy * a); }
+    g.stroke(); g.restore();
+  }
   function pauseBtn() {
     g.save(); g.globalAlpha = 0.85; g.fillStyle = 'rgba(20,8,50,.55)'; g.beginPath(); g.arc(PB.x, PB.y, PB.r, 0, 7); g.fill();
     g.lineWidth = 5; g.strokeStyle = '#fff'; g.stroke(); g.fillStyle = '#fff';
@@ -1028,7 +1044,7 @@
     const pr = portrait(); rotateHint(pr);
     if (pr) { if (phase === 'game') pauseGame(); requestAnimationFrame(loop); return; }
     if (phase === 'title') { begin(); titleScreen(ts / 1000); }   // 12-17：不要开头的“按任意键”界面，加载好直接进选歌
-    else if (phase === 'songs') { songsScreen(ts / 1000); songPreview(); }
+    else if (phase === 'songs') { songsScreen(ts / 1000); songPreview(); fsBtn(); }
     else if (phase === 'select') { const c = selClock(); window.__sel.clock = c; window.drawFrame(1.0); g.setTransform(1, 0, 0, 1, 0, 0); selectHint(c); godBtn(); if (!TOUCH) keysBtn(); loadBar(); }
     else if (phase === 'settings') {
       if (volBack === 'paused') window.drawFrame(frozenT); else songsScreen(ts / 1000);
@@ -1041,7 +1057,7 @@
       g.setTransform(1, 0, 0, 1, 0, 0);
       const sc = sceneAt(t);
       if (['run', 'boss1', 'boss2'].includes(sc.id)) {
-        pauseBtn(); if (TOUCH) vButtons();
+        pauseBtn(); fsBtn(); if (TOUCH) vButtons();
         if (PRACTICE) practiceHud(t); else if (diffIdx < 2) tutorial(t);
         const st = stateAt(t); comboVoices(t, st.combo);
         if (!AUTOPLAY && !GOD && !PRACTICE && (st.hp.chen <= 0 || st.hp.tang <= 0)) fail(t, st);
